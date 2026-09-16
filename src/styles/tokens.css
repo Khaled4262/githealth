@@ -1,0 +1,100 @@
+/*
+ * Design tokens — every color, size and radius the UI uses.
+ *
+ * Components never hard-code colors; they reference these variables.
+ * To re-theme the app, change values here only.
+ * Dark mode overrides the color tokens under [data-theme='dark'].
+ */
+
+:root {
+  /* ---- Typography ---- */
+  --font-sans: 'Inter', 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif;
+
+  /* ---- Spacing scale (4px base) ---- */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+
+  /* ---- Radii ---- */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+
+  /* ---- Graph squares ---- */
+  --cell-size: 13px;
+  --cell-gap: 4px;
+  --cell-radius: 4px; /* ~30% of the size: soft, bubbly corners */
+
+  /* ---- Motion ---- */
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  /* ---- Colors: light theme ---- */
+  --color-bg: #f6f7f9;
+  --color-surface: #ffffff;
+  --color-surface-muted: #f1f3f5;
+  --color-border: #e3e6ea;
+  --color-text: #1f2328;
+  --color-text-muted: #636c76;
+  --color-focus: #3b82f6;
+
+  --color-cell-empty: #e4e8ec;
+  --color-cell-empty-hover: #d2d8de;
+  --color-cell-future-edge: #dde1e6;
+
+  --color-locked: #2fbf5b;
+  --color-locked-hover: #27a94f;
+  --color-locked-glow: rgba(47, 191, 91, 0.3);
+  --color-locked-soft: rgba(47, 191, 91, 0.1);
+  --color-locked-border: rgba(47, 191, 91, 0.35);
+  --color-locked-text: #15803d;
+
+  --color-primary: #15803d;
+  --color-primary-hover: #166534;
+  --color-on-primary: #ffffff;
+
+  --color-streak: #f97316;
+  --color-danger: #cf222e;
+
+  --color-tooltip-bg: #1f2328;
+  --color-tooltip-text: #ffffff;
+
+  --shadow-card: 0 1px 2px rgba(16, 24, 40, 0.04), 0 1px 3px rgba(16, 24, 40, 0.06);
+}
+
+[data-theme='dark'] {
+  --color-bg: #0d1117;
+  --color-surface: #151b23;
+  --color-surface-muted: #1c232c;
+  --color-border: #262e38;
+  --color-text: #e6edf3;
+  --color-text-muted: #8b949e;
+  --color-focus: #58a6ff;
+
+  --color-cell-empty: #212830;
+  --color-cell-empty-hover: #2f3842;
+  --color-cell-future-edge: #262e38;
+
+  --color-locked: #3ddc6f;
+  --color-locked-hover: #5ee68a;
+  --color-locked-glow: rgba(61, 220, 111, 0.28);
+  --color-locked-soft: rgba(61, 220, 111, 0.08);
+  --color-locked-border: rgba(61, 220, 111, 0.3);
+  --color-locked-text: #3ddc6f;
+
+  --color-primary: #238636;
+  --color-primary-hover: #2ea043;
+  --color-on-primary: #ffffff;
+
+  --color-streak: #fb923c;
+  --color-danger: #f85149;
+
+  --color-tooltip-bg: #e6edf3;
+  --color-tooltip-text: #0d1117;
+
+  --shadow-card: 0 1px 0 rgba(0, 0, 0, 0.35);
+}

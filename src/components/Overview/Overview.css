@@ -1,0 +1,68 @@
+/*
+ * Layout:
+ *
+ *   ┌───────────────┬───────┐
+ *   │               │ streak│
+ *   │   lion (1:1)  ├───────┤
+ *   │               │ streak│
+ *   └───────────────┴───────┘
+ *
+ * The two small squares are each half the lion's height (minus the gap), so
+ * stacking them lines up exactly with the lion's bottom edge. Every tile gets
+ * its square shape from `aspect-ratio: 1`, so the maths holds at any width.
+ */
+
+.overview {
+  --lion-size: clamp(220px, 40vw, 420px);
+  --tile-size: calc((var(--lion-size) - var(--space-5)) / 2);
+
+  display: grid;
+  grid-template-columns: var(--lion-size) var(--tile-size);
+  gap: var(--space-5);
+  justify-content: center;
+}
+
+.overview__lion {
+  grid-row: span 2;
+}
+
+/*
+ * The squares shrink with the window, so their text scales with them (cqw = 1%
+ * of the tile's width). Fixed font sizes would outgrow the square on a narrow
+ * window and push the stack past the lion's bottom edge.
+ */
+.overview .stat-tile {
+  aspect-ratio: 1;
+  container-type: inline-size;
+  padding: clamp(12px, 8cqw, 20px);
+}
+
+.overview .stat-tile__label {
+  font-size: clamp(11px, 9cqw, 13px);
+}
+
+.overview .stat-tile__value {
+  font-size: clamp(22px, 21cqw, 32px);
+}
+
+.overview .stat-tile__unit {
+  font-size: clamp(11px, 9cqw, 14px);
+}
+
+.overview .stat-tile__hint {
+  font-size: clamp(10px, 8cqw, 12px);
+}
+
+/* On narrow screens: lion on top, the two squares side by side underneath. */
+@media (max-width: 680px) {
+  .overview {
+    --lion-size: 100%;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-3);
+  }
+
+  .overview__lion {
+    grid-column: span 2;
+    grid-row: auto;
+  }
+}

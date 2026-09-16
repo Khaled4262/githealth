@@ -1,0 +1,77 @@
+/**
+ * Persistence: saving to localStorage and exporting a JSON backup file.
+ *
+ * Saved and exported data share one shape:
+ *   { "version": 1, "lockedDays": ["2026-09-14", "2026-09-15"] }
+ */
+import { DATA_VERSION, STORAGE_KEY } from '../constants.js';
+import { isValidDateKey, toDateKey } from './date.js';
+
+/** Builds the JSON-friendly object that represents the user's data. */
+export function serializeLockedDays(lockedDays) {
+  return {
+    version: DATA_VERSION,
+    lockedDays: [...lockedDays].sort(),
+  };
+}
+
+/**
+ * Parses saved JSON text.
+ * Accepts the standard object shape or a bare array of date keys.
+ * Invalid entries are skipped (and counted) so one bad entry can't wipe the rest.
+ *
+ * @param {string} text
+ * @returns {{ days: string[], skippedCount: number }}
+ * @throws {Error} If the text can't be used at all.
+ */
+export function parseLockedDays(text) {
+  let data;
+  try {
+    data = JSON.parse(text);
+  } catch {
+    throw new Error('Saved data is not valid JSON.');
+  }
+
+  const entries = Array.isArray(data) ? data : data?.lockedDays;
+  if (!Array.isArray(entries)) {
+    throw new Error('No "lockedDays" list was found in saved data.');
+  }
+
+  const days = [...new Set(entries.filter(isValidDateKey))];
+  return { days, skippedCount: entries.length - days.length };
+}
+
+/** Reads locked-in days from localStorage. Returns an empty Set if nothing usable is saved. */
+export function loadLockedDays() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    return raw ? new Set(parseLockedDays(raw).days) : new Set();
+  } catch (error) {
+    console.warn('GitHealth: could not load saved data.', error);
+    return new Set();
+  }
+}
+
+/** Writes locked-in days to localStorage. */
+export function saveLockedDays(lockedDays) {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(serializeLockedDays(lockedDays)));
+  } catch (error) {
+    // Happens in private mode or when storage is full; the app keeps working in memory.
+    console.warn('GitHealth: could not save data.', error);
+  }
+}
+
+/** Downloads a backup file such as "githealth-backup-2026-09-15.json". */
+export function downloadBackup(lockedDays) {
+  const backup = { ...serializeLockedDays(lockedDays), exportedAt: new Date().toISOString() };
+  const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = `githealth-backup-${toDateKey(new Date())}.json`;
+  link.click();
+
+  URL.revokeObjectURL(url);
+}

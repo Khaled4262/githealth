@@ -1,0 +1,67 @@
+.settings-menu {
+  position: relative;
+}
+
+/* Popover panel anchored under the gear button, aligned to its right edge. */
+.settings-menu__panel {
+  position: absolute;
+  top: calc(100% + var(--space-2));
+  right: 0;
+  z-index: 20;
+  width: min(300px, calc(100vw - 2 * var(--space-4)));
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: 0 12px 32px rgba(16, 24, 40, 0.16);
+  animation: settings-menu-in 160ms var(--ease-out);
+}
+
+.settings-menu__panel:focus {
+  outline: none;
+}
+
+.settings-menu__title {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.settings-menu__section {
+  margin-top: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-border);
+}
+
+.settings-menu__label {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.settings-menu__description {
+  margin-top: 2px;
+  font-size: 13px;
+  color: var(--color-text-muted);
+}
+
+.settings-menu__action {
+  width: 100%;
+  margin-top: var(--space-3);
+}
+
+.settings-menu__status {
+  margin-top: var(--space-2);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-locked-text);
+}
+
+@keyframes settings-menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

@@ -1,0 +1,4 @@
+/* A small twist when pressed; the button's base look is .icon-button in styles/base.css. */
+.theme-toggle:active {
+  transform: rotate(-20deg) scale(0.95);
+}

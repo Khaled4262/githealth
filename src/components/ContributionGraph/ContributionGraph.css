@@ -1,0 +1,193 @@
+/*
+ * Graph layout (2×2 CSS grid):
+ *
+ *   ┌──────────┬────────────────────────────┐
+ *   │          │ Jan   Feb   Mar  …         │  ← .graph__months
+ *   ├──────────┼────────────────────────────┤
+ *   │ Mon      │ ■ ■ ■ ■ ■ ■ ■ ■ …          │
+ *   │ Wed      │ ■ ■ ■ ■ ■ ■ ■ ■ …          │  ← .graph__grid
+ *   │ Fri      │ ■ ■ ■ ■ ■ ■ ■ ■ …          │
+ *   └──────────┴────────────────────────────┘
+ *     .graph__weekdays
+ */
+
+.graph__scroll {
+  overflow-x: auto;
+  /* Room so hover growth and focus rings aren't clipped at the edges. */
+  padding: var(--space-1);
+  margin: calc(var(--space-1) * -1);
+}
+
+.graph__body {
+  display: grid;
+  grid-template-columns: auto max-content;
+  grid-template-areas:
+    '.        months'
+    'weekdays grid';
+  column-gap: var(--space-2);
+  width: max-content;
+  margin-inline: auto;
+}
+
+/* ---- Month labels ---- */
+.graph__months {
+  grid-area: months;
+  display: grid;
+  grid-template-columns: repeat(var(--week-count), var(--cell-size));
+  column-gap: var(--cell-gap);
+  height: 18px;
+  margin-bottom: var(--space-1);
+  font-size: 12px;
+  color: var(--color-text-muted);
+}
+
+.graph__months span {
+  white-space: nowrap; /* labels may spill into the next columns */
+}
+
+/* ---- Weekday labels ---- */
+.graph__weekdays {
+  grid-area: weekdays;
+  display: grid;
+  grid-template-rows: repeat(7, var(--cell-size));
+  row-gap: var(--cell-gap);
+  font-size: 11px;
+  line-height: var(--cell-size);
+  color: var(--color-text-muted);
+}
+
+/* ---- Squares grid ---- */
+.graph__grid {
+  grid-area: grid;
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(7, var(--cell-size));
+  grid-auto-columns: var(--cell-size);
+  gap: var(--cell-gap);
+}
+
+/* ---- Footer: hint + legend ---- */
+.graph__footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+}
+
+.graph__hint {
+  font-size: 12px;
+  color: var(--color-text-muted);
+}
+
+.graph-legend {
+  display: flex;
+  margin-left: auto; /* stays right-aligned even when the hint is hidden */
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--color-text-muted);
+}
+
+/* ============================================================
+ * Day squares
+ * ============================================================ */
+
+.day-cell {
+  display: block;
+  width: var(--cell-size);
+  height: var(--cell-size);
+  padding: 0;
+  border: 0;
+  border-radius: var(--cell-radius);
+  background: var(--color-cell-empty);
+  transition:
+    transform 140ms var(--ease-out),
+    background-color 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.day-cell--interactive {
+  cursor: pointer;
+}
+
+.day-cell--interactive:hover {
+  transform: scale(1.2);
+  background: var(--color-cell-empty-hover);
+}
+
+/* Locked-in: green with a soft top highlight for a rounded, bubbly look. */
+.day-cell--locked {
+  background: var(--color-locked);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.1);
+}
+
+.day-cell--interactive.day-cell--locked:hover {
+  background: var(--color-locked-hover);
+  box-shadow: 0 0 0 3px var(--color-locked-glow);
+}
+
+/* Today gets a ring so it's easy to find. */
+.day-cell--today {
+  outline: 2px solid var(--color-text-muted);
+  outline-offset: 1px;
+}
+
+.day-cell--interactive:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.day-cell--future {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--color-cell-future-edge);
+}
+
+.day-cell--placeholder {
+  visibility: hidden;
+}
+
+/* Bouncy "pop" when a day is locked in. */
+.day-cell--pop {
+  animation: day-cell-pop 360ms var(--ease-bounce);
+}
+
+@keyframes day-cell-pop {
+  0% {
+    transform: scale(0.5);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* ============================================================
+ * Tooltip (fixed position, placed above the hovered square)
+ * ============================================================ */
+
+.graph-tooltip {
+  position: fixed;
+  z-index: 10;
+  transform: translate(-50%, calc(-100% - 10px));
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--color-tooltip-bg);
+  color: var(--color-tooltip-text);
+  font-size: 12px;
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.graph-tooltip::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  border: 5px solid transparent;
+  border-top-color: var(--color-tooltip-bg);
+}

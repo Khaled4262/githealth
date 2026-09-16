@@ -1,0 +1,35 @@
+.stat-tile {
+  display: flex;
+  flex-direction: column;
+  justify-content: center; /* centers the number inside the square */
+  padding: 18px var(--space-5);
+}
+
+.stat-tile__label {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-text-muted);
+}
+
+.stat-tile__value {
+  margin-top: var(--space-1);
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.stat-tile__unit {
+  margin-left: var(--space-1);
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--color-text-muted);
+}
+
+.stat-tile__hint {
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--color-text-muted);
+}

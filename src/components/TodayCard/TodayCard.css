@@ -1,0 +1,52 @@
+.today-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-5);
+  transition: border-color 250ms ease, background 250ms ease;
+}
+
+.today-card--locked {
+  border-color: var(--color-locked-border);
+  background: linear-gradient(135deg, var(--color-locked-soft), var(--color-surface) 65%);
+}
+
+.today-card__eyebrow {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.today-card__title {
+  margin-top: var(--space-1);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+}
+
+.today-card__message {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  font-size: 14px;
+  color: var(--color-text-muted);
+}
+
+.today-card__flame {
+  flex-shrink: 0;
+}
+
+.today-card__flame--active {
+  color: var(--color-streak);
+}
+
+@media (max-width: 600px) {
+  .today-card .button {
+    width: 100%;
+  }
+}

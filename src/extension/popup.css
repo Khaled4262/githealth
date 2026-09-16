@@ -1,0 +1,71 @@
+/* Popup-only layout. Browsers size the popup to the body (max ~800×600). */
+
+body {
+  width: 340px;
+}
+
+.popup {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+}
+
+.popup__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.popup__brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+/*
+ * Rounder, softer look for the extension.
+ * (Chrome draws the popup window's outer frame; everything inside is ours to shape.)
+ */
+.popup {
+  --cell-radius: 5px; /* extra-bubbly squares */
+}
+
+.popup .card {
+  padding: var(--space-4);
+  border-radius: 22px;
+}
+
+.popup .button {
+  border-radius: 999px; /* pill shape */
+}
+
+.popup .icon-button {
+  border-radius: 50%;
+}
+
+.popup .today-card {
+  gap: var(--space-3);
+}
+
+.popup .today-card__title {
+  font-size: 18px;
+}
+
+.popup .today-card .button {
+  width: 100%;
+}
+
+.popup__open-tracker {
+  width: 100%;
+}
+
+.popup__graph-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: var(--space-3);
+}

@@ -1,0 +1,27 @@
+{
+  "name": "githealth",
+  "private": true,
+  "version": "1.0.0",
+  "description": "A GitHub-style contribution graph for tracking the days you're locked in health-wise.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "build:extension": "vite build --config vite.extension.config.js",
+    "icons": "node scripts/generate-icons.mjs",
+    "prebuild": "npm run icons",
+    "prebuild:extension": "npm run icons"
+  },
+  "dependencies": {
+    "react": "^19.3.0",
+    "react-dom": "^19.3.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^6.1.1",
+    "sharp": "^0.35.4",
+    "vite": "^8.3.0",
+    "vitest": "^4.1.11"
+  }
+}
