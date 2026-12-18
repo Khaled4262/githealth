@@ -1,32 +1,45 @@
 /**
- * SettingsMenu — gear icon button that opens a small settings panel.
- * The panel currently holds the backup export; add new settings as sections.
+ * SettingsMenu — gear icon button that opens the settings panel.
+ *
+ * Sections: "Add PR" (expands in place), photos for the lion panel, and under
+ * "More", backup import and export (days and PRs). PRs can only be changed
+ * here; the PR cube on the dashboard just shows them.
  *
  * Accessibility:
  *   - The button reports its state with aria-expanded.
  *   - Opening moves focus into the panel; Escape closes it and returns focus to the button.
  *   - Clicking anywhere outside closes it.
  *
- * @param {{ lockedDays: Set<string> }} props
+ * @param {Object} props
+ * @param {Set<string>} props.lockedDays
+ * @param {(dateKeys: string[]) => void} props.onImportDays  Merges days from a backup file.
+ * @param {ReturnType<typeof import('../../hooks/useLifts.js').useLifts>} props.lifts
+ * @param {ReturnType<typeof import('../../hooks/usePhotos.js').usePhotos>} props.photos
  */
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
-import { DownloadIcon, SettingsIcon } from '../Icons/Icons.jsx';
-import { downloadBackup } from '../../utils/storage.js';
+import HoldButton from '../HoldButton/HoldButton.jsx';
+import AddPrSection from './AddPrSection.jsx';
+import PhotosSection from './PhotosSection.jsx';
+import { CheckIcon, ChevronDownIcon, DownloadIcon, SettingsIcon, UploadIcon } from '../Icons/Icons.jsx';
+import { downloadBackup, parseBackupPrs, parseLockedDays } from '../../utils/storage.js';
 import { pluralize } from '../../utils/text.js';
 import './SettingsMenu.css';
 
-export default function SettingsMenu({ lockedDays }) {
+export default function SettingsMenu({ lockedDays, onImportDays, lifts, photos }) {
   const panelId = useId();
   const containerRef = useRef(null);
   const buttonRef = useRef(null);
   const panelRef = useRef(null);
+  const fileInputRef = useRef(null);
 
   const [isOpen, setIsOpen] = useState(false);
   const [statusMessage, setStatusMessage] = useState(null);
+  const [importMessage, setImportMessage] = useState(null); // { text, isError } | null
 
   const close = useCallback(({ returnFocus = true } = {}) => {
     setIsOpen(false);
     setStatusMessage(null);
+    setImportMessage(null);
     if (returnFocus) buttonRef.current?.focus();
   }, []);
 
@@ -51,8 +64,32 @@ export default function SettingsMenu({ lockedDays }) {
     };
   }, [isOpen, close]);
 
+  async function handleImportFile(event) {
+    const file = event.target.files?.[0];
+    event.target.value = ''; // let the same file be picked again later
+    if (!file) return;
+
+    try {
+      const text = await file.text();
+      const { days, skippedCount } = parseLockedDays(text);
+      const prs = parseBackupPrs(text);
+      const newCount = days.filter((day) => !lockedDays.has(day)).length;
+      onImportDays(days);
+      if (prs) lifts.replaceLiftData(prs);
+      const skipped =
+        skippedCount > 0 ? ` Skipped ${pluralize(skippedCount, 'invalid entry', 'invalid entries')}.` : '';
+      const prNote = prs ? ' PRs restored.' : '';
+      setImportMessage({
+        text: `Imported ${pluralize(newCount, 'new day')}.${prNote}${skipped}`,
+        isError: false,
+      });
+    } catch (error) {
+      setImportMessage({ text: `Couldn't import that file. ${error.message}`, isError: true });
+    }
+  }
+
   function handleExport() {
-    downloadBackup(lockedDays);
+    downloadBackup(lockedDays, lifts.liftData);
     setStatusMessage(`Downloaded ${pluralize(lockedDays.size, 'day')}.`);
   }
 
@@ -82,21 +119,59 @@ export default function SettingsMenu({ lockedDays }) {
         >
           <h2 className="settings-menu__title">Settings</h2>
 
-          <section className="settings-menu__section">
-            <h3 className="settings-menu__label">Backup</h3>
-            <p className="settings-menu__description">
-              Download a copy of your locked-in days as a JSON file.
-            </p>
-            <button type="button" className="button settings-menu__action" onClick={handleExport}>
-              <DownloadIcon />
-              Export backup
-            </button>
-            {statusMessage && (
-              <p className="settings-menu__status" role="status">
-                {statusMessage}
+          <AddPrSection lifts={lifts} />
+          <PhotosSection photos={photos} />
+
+          <details className="settings-menu__more">
+            <summary className="settings-menu__more-toggle">
+              More
+              <ChevronDownIcon className="settings-menu__more-icon" />
+            </summary>
+            <div className="settings-menu__more-body">
+              <h3 className="settings-menu__label">Backup</h3>
+              <p className="settings-menu__description">
+                Import or download your locked-in days and PRs as a JSON file. Your data stays in this
+                browser.
               </p>
-            )}
-          </section>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="application/json,.json"
+                className="visually-hidden"
+                tabIndex={-1}
+                aria-hidden="true"
+                onChange={handleImportFile}
+              />
+              <button
+                type="button"
+                className="button settings-menu__action"
+                onClick={() => fileInputRef.current?.click()}
+              >
+                <UploadIcon />
+                Import JSON file
+              </button>
+              {importMessage && (
+                <p
+                  className={`settings-menu__status${importMessage.isError ? ' settings-menu__status--error' : ''}`}
+                  role={importMessage.isError ? 'alert' : 'status'}
+                >
+                  {importMessage.text}
+                </p>
+              )}
+              <HoldButton className="settings-menu__action" onConfirm={handleExport}>
+                <span className={`icon-morph${statusMessage ? ' icon-morph--done' : ''}`} aria-hidden="true">
+                  <DownloadIcon className="icon-morph__from" />
+                  <CheckIcon className="icon-morph__to" />
+                </span>
+                {statusMessage ? 'Exported' : 'Hold to export'}
+              </HoldButton>
+              {statusMessage && (
+                <p className="settings-menu__status" role="status">
+                  {statusMessage}
+                </p>
+              )}
+            </div>
+          </details>
         </div>
       )}
     </div>

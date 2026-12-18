@@ -1,0 +1,45 @@
+.segmented {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--count), 1fr);
+  height: var(--hit-target);
+  padding: 3px;
+  border: 1.5px solid var(--color-accent);
+  border-radius: 999px;
+  background: var(--color-surface-muted);
+  box-shadow: 0 6px 16px -8px var(--color-accent-glow);
+  transition: box-shadow 150ms ease;
+}
+
+.segmented:hover {
+  box-shadow: 0 0 0 4px var(--color-accent-glow);
+}
+
+.segmented__thumb {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 3px;
+  width: calc((100% - 6px) / var(--count));
+  border-radius: 999px;
+  background: var(--color-accent);
+  transform: translateX(calc(var(--active) * 100%));
+  transition: transform 280ms var(--ease-bounce);
+}
+
+.segmented__option {
+  position: relative;
+  padding: 0 var(--space-2);
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  transition: color 150ms ease;
+}
+
+.segmented__option[aria-checked='true'] {
+  color: var(--color-on-accent);
+}

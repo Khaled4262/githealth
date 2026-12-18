@@ -1,0 +1,6 @@
+/*
+ * Self-hosted fonts (bundled from node_modules by Vite, no external requests).
+ * One pairing used everywhere: Space Grotesk for headings and numbers, Inter for text.
+ */
+@import '@fontsource-variable/inter/wght.css';
+@import '@fontsource-variable/space-grotesk/wght.css';

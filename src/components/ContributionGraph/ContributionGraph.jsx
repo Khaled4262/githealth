@@ -16,11 +16,12 @@
  * @param {import('../../utils/date.js').CalendarDay[][]} props.weeks
  * @param {Set<string>} props.lockedDays
  * @param {(dateKey: string) => void} props.onToggleDay
- * @param {boolean} [props.showHint=true]  Hide the usage hint in tight spaces (e.g. the extension popup).
+ * @param {boolean} [props.showHint=true]      Usage hint under the graph.
+ * @param {boolean} [props.showWeekdays=true]  Mon/Wed/Fri labels on the left.
+ *   Each square always keeps its date for screen readers and the tooltip.
  */
 import { useCallback, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import DayCell from './DayCell.jsx';
-import GraphLegend from './GraphLegend.jsx';
 import { WEEKDAY_LABELS } from '../../constants.js';
 import { addDays, formatLongDate, fromDateKey, getMonthLabels, toDateKey } from '../../utils/date.js';
 import './ContributionGraph.css';
@@ -30,7 +31,7 @@ const ARROW_KEY_DAY_OFFSETS = { ArrowUp: -1, ArrowDown: 1, ArrowLeft: -7, ArrowR
 
 const isSelectable = (day) => day.isInRange && !day.isFuture;
 
-export default function ContributionGraph({ weeks, lockedDays, onToggleDay, showHint = true }) {
+export default function ContributionGraph({ weeks, lockedDays, onToggleDay, showHint = true, showWeekdays = true }) {
   const hintId = useId();
   const scrollRef = useRef(null);
   const gridRef = useRef(null);
@@ -93,7 +94,10 @@ export default function ContributionGraph({ weeks, lockedDays, onToggleDay, show
   return (
     <div className="graph">
       <div className="graph__scroll" ref={scrollRef}>
-        <div className="graph__body" style={{ '--week-count': weeks.length }}>
+        <div
+          className={`graph__body${showWeekdays ? '' : ' graph__body--no-weekdays'}`}
+          style={{ '--week-count': weeks.length }}
+        >
           <div className="graph__months" aria-hidden="true">
             {monthLabels.map(({ weekIndex, label }) => (
               <span key={weekIndex} style={{ gridColumnStart: weekIndex + 1 }}>
@@ -102,11 +106,13 @@ export default function ContributionGraph({ weeks, lockedDays, onToggleDay, show
             ))}
           </div>
 
-          <div className="graph__weekdays" aria-hidden="true">
-            {WEEKDAY_LABELS.map((label, index) => (
-              <span key={index}>{label}</span>
-            ))}
-          </div>
+          {showWeekdays && (
+            <div className="graph__weekdays" aria-hidden="true">
+              {WEEKDAY_LABELS.map((label, index) => (
+                <span key={index}>{label}</span>
+              ))}
+            </div>
+          )}
 
           <div
             ref={gridRef}
@@ -132,14 +138,11 @@ export default function ContributionGraph({ weeks, lockedDays, onToggleDay, show
         </div>
       </div>
 
-      <div className="graph__footer">
-        {showHint && (
-          <p id={hintId} className="graph__hint">
-            Click a square to toggle a day. Arrow keys move between days.
-          </p>
-        )}
-        <GraphLegend />
-      </div>
+      {showHint && (
+        <p id={hintId} className="graph__hint">
+          Click a square to toggle a day. Arrow keys move between days.
+        </p>
+      )}
 
       {tooltip && (
         <div className="graph-tooltip" role="tooltip" style={{ left: tooltip.x, top: tooltip.y }}>

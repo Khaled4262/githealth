@@ -3,9 +3,12 @@
  *
  * Saved and exported data share one shape:
  *   { "version": 1, "lockedDays": ["2026-09-14", "2026-09-15"] }
+ * Backup files add the lift PRs:
+ *   { "version": 1, "lockedDays": [...], "prs": { "unit": "kg", "lifts": { ... } }, "exportedAt": "…" }
  */
 import { DATA_VERSION, STORAGE_KEY } from '../constants.js';
 import { isValidDateKey, toDateKey } from './date.js';
+import { normalizeLiftData } from './lifts.js';
 
 /** Builds the JSON-friendly object that represents the user's data. */
 export function serializeLockedDays(lockedDays) {
@@ -62,9 +65,23 @@ export function saveLockedDays(lockedDays) {
   }
 }
 
-/** Downloads a backup file such as "githealth-backup-2026-09-15.json". */
-export function downloadBackup(lockedDays) {
-  const backup = { ...serializeLockedDays(lockedDays), exportedAt: new Date().toISOString() };
+/** The full backup object: locked-in days plus every saved PR. */
+export function buildBackup(lockedDays, liftData) {
+  return { ...serializeLockedDays(lockedDays), prs: liftData, exportedAt: new Date().toISOString() };
+}
+
+/**
+ * PRs from a backup file's text, normalized, or null if the file has none
+ * (older backups only held days). Assumes the text already parsed as JSON.
+ */
+export function parseBackupPrs(text) {
+  const data = JSON.parse(text);
+  return data && typeof data === 'object' && data.prs ? normalizeLiftData(data.prs) : null;
+}
+
+/** Downloads a backup file such as "githealth-backup-2026-09-15.json", PRs included. */
+export function downloadBackup(lockedDays, liftData) {
+  const backup = buildBackup(lockedDays, liftData);
   const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
 

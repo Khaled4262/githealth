@@ -2,7 +2,7 @@
  * useTheme — light/dark theme handling.
  *
  * - First visit: follows the operating system's preference.
- * - After the user clicks the toggle: their choice is remembered.
+ * - After the user picks one: their choice is remembered.
  *
  * The theme is applied as <html data-theme="light|dark">, and the CSS tokens in
  * styles/tokens.css switch colors based on that attribute. An inline script in
@@ -29,15 +29,20 @@ export function useTheme() {
     document.documentElement.dataset.theme = theme;
   }, [theme]);
 
-  const toggleTheme = useCallback(() => {
-    const nextTheme = theme === 'dark' ? 'light' : 'dark';
+  /** Switches to `nextTheme` and remembers the choice. */
+  const chooseTheme = useCallback((nextTheme) => {
     setTheme(nextTheme);
     try {
       localStorage.setItem(THEME_STORAGE_KEY, nextTheme);
     } catch {
       // Not critical: the theme still switches for this visit.
     }
-  }, [theme]);
+  }, []);
 
-  return { theme, toggleTheme };
+  const toggleTheme = useCallback(
+    () => chooseTheme(theme === 'dark' ? 'light' : 'dark'),
+    [theme, chooseTheme],
+  );
+
+  return { theme, setTheme: chooseTheme, toggleTheme };
 }

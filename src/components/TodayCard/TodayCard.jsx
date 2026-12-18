@@ -1,51 +1,20 @@
 /**
- * TodayCard — the main daily action: "Are you locked in today?"
- * One click locks in today; clicking again undoes it.
+ * TodayCard — the bar under the header. Its only control is the hold-to-fill
+ * lock-in square; decorations such as the runner are passed in as children.
  *
  * @param {Object}     props
- * @param {Date}       props.today
- * @param {boolean}    props.isLocked       Whether today is already locked in.
- * @param {number}     props.currentStreak
+ * @param {boolean}    props.isLocked  Whether today is already locked in.
  * @param {() => void} props.onToggle
+ * @param {React.ReactNode} [props.children]  Extra decoration drawn on the bar (e.g. the runner).
  */
-import { CheckIcon, FlameIcon } from '../Icons/Icons.jsx';
-import { formatLongDate } from '../../utils/date.js';
+import LockSquare from '../LockSquare/LockSquare.jsx';
 import './TodayCard.css';
 
-/** Encouraging one-liner that reflects where the user stands today. */
-function getStreakMessage(isLocked, streak) {
-  if (isLocked) return streak === 1 ? 'Day one. Every streak starts here.' : `${streak}-day streak. Keep it going.`;
-  if (streak > 0) return `Your ${streak}-day streak is on the line.`;
-  return 'Start a new streak today.';
-}
-
-export default function TodayCard({ today, isLocked, currentStreak, onToggle }) {
-  const cardClassName = `card today-card${isLocked ? ' today-card--locked' : ''}`;
-  const flameClassName = `today-card__flame${currentStreak > 0 ? ' today-card__flame--active' : ''}`;
-
+export default function TodayCard({ isLocked, onToggle, children }) {
   return (
-    <section className={cardClassName} aria-labelledby="today-title">
-      <div>
-        <p className="today-card__eyebrow">Today · {formatLongDate(today)}</p>
-        <h2 id="today-title" className="today-card__title">
-          {isLocked ? "You're locked in today." : 'Are you locked in today?'}
-        </h2>
-        <p className="today-card__message">
-          <FlameIcon className={flameClassName} />
-          {getStreakMessage(isLocked, currentStreak)}
-        </p>
-      </div>
-
-      <button
-        type="button"
-        className={`button button--large ${isLocked ? 'button--success' : 'button--primary'}`}
-        aria-pressed={isLocked}
-        title={isLocked ? 'Click to undo' : undefined}
-        onClick={onToggle}
-      >
-        <CheckIcon width={18} height={18} />
-        {isLocked ? 'Locked in' : 'Lock in today'}
-      </button>
+    <section className={`card today-card${isLocked ? ' today-card--locked' : ''}`} aria-label="Today">
+      {children}
+      <LockSquare isLocked={isLocked} onToggle={onToggle} />
     </section>
   );
 }

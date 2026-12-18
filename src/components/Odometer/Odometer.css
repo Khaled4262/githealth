@@ -1,0 +1,26 @@
+.odometer {
+  display: inline-flex;
+  font-variant-numeric: tabular-nums;
+}
+
+.odometer__digits {
+  display: inline-flex;
+}
+
+.odometer__window {
+  display: inline-block;
+  height: 1.1em;
+  overflow: hidden;
+  line-height: 1.1;
+}
+
+.odometer__strip {
+  display: flex;
+  flex-direction: column;
+  transform: translateY(calc(var(--digit) * -1.1em));
+  transition: transform 700ms var(--ease-bounce);
+}
+
+.odometer__strip > span {
+  height: 1.1em;
+}

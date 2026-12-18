@@ -29,3 +29,9 @@ export const WEEKDAY_LABELS = ['', 'Mon', '', 'Wed', '', 'Fri', ''];
 
 /** Month labels closer together than this (in weeks) would overlap, so the earlier one is hidden. */
 export const MIN_WEEKS_BETWEEN_MONTH_LABELS = 2;
+
+/** localStorage key holding lift PRs, bodyweight and the kg/lb choice. */
+export const LIFTS_STORAGE_KEY = 'githealth:lifts';
+
+/** localStorage key holding the user's own photos for the lion panel. */
+export const PHOTOS_STORAGE_KEY = 'githealth:photos';

@@ -1,23 +1,23 @@
 /**
- * StatTile — one number with a label and a short hint.
+ * StatTile — the shell every dashboard widget shares: a plain label in the
+ * main color, then the widget's own content. Same size and padding for all.
  *
  * @param {Object} props
- * @param {string} props.label  e.g. "Current streak"
- * @param {number} props.value
- * @param {string} props.unit   e.g. "days"
- * @param {string} props.hint   e.g. "in a row"
+ * @param {string} props.label           e.g. "Streak"
+ * @param {React.ReactNode} [props.aside] Small element shown at the label's right (e.g. an icon).
+ * @param {string} [props.className]
+ * @param {React.ReactNode} props.children
  */
 import './StatTile.css';
 
-export default function StatTile({ label, value, unit, hint }) {
+export default function StatTile({ label, aside, className = '', children }) {
   return (
-    <div className="card stat-tile">
-      <p className="stat-tile__label">{label}</p>
-      <p className="stat-tile__value">
-        {value}
-        <span className="stat-tile__unit">{unit}</span>
-      </p>
-      <p className="stat-tile__hint">{hint}</p>
-    </div>
+    <section className={`card stat-tile ${className}`.trim()} aria-label={label}>
+      <div className="stat-tile__top">
+        <h2 className="stat-tile__label">{label}</h2>
+        {aside}
+      </div>
+      <div className="stat-tile__body">{children}</div>
+    </section>
   );
 }

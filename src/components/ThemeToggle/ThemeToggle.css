@@ -1,4 +1,111 @@
-/* A small twist when pressed; the button's base look is .icon-button in styles/base.css. */
-.theme-toggle:active {
-  transform: rotate(-20deg) scale(0.95);
+/*
+ * Morphing segmented toggle.
+ *
+ *   idle:   [ ☾ ]            one 44px icon button (the active segment)
+ *   open:   [ ☀ | (☾) ]      88px pill, sliding thumb under the active segment
+ *
+ * The outer box keeps a fixed 44px slot; the pill is anchored to its right
+ * edge and grows leftward over the neighbouring button.
+ */
+.theme-toggle {
+  position: relative;
+  width: var(--hit-target);
+  height: var(--hit-target);
+}
+
+.theme-toggle__pill {
+  --segment: calc(var(--hit-target) - 3px);
+
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 5;
+  width: var(--hit-target);
+  height: var(--hit-target);
+  overflow: hidden;
+  border: 1.5px solid var(--color-accent);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: 0 6px 16px -8px var(--color-accent-glow);
+  transition:
+    width 320ms var(--ease-out),
+    border-radius 320ms var(--ease-out),
+    box-shadow 150ms ease;
+}
+
+.theme-toggle__pill:hover,
+.theme-toggle__pill--open {
+  box-shadow:
+    0 0 0 4px var(--color-accent-glow),
+    0 8px 22px -6px var(--color-accent-glow);
+}
+
+.theme-toggle__pill--open {
+  width: calc(var(--segment) * 2 + 3px);
+  border-radius: 999px;
+}
+
+/* Collapsed: shift the track so only the active segment shows. Open: show both. */
+.theme-toggle__track {
+  position: relative;
+  display: flex;
+  width: calc(var(--segment) * 2);
+  height: 100%;
+  transform: translateX(calc(var(--active) * var(--segment) * -1));
+  transition: transform 320ms var(--ease-out);
+}
+
+.theme-toggle__pill--open .theme-toggle__track {
+  transform: translateX(0);
+}
+
+/* The sliding thumb ("magic indicator"). */
+.theme-toggle__thumb {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: calc(var(--segment) - 6px);
+  height: calc(100% - 6px);
+  border-radius: 999px;
+  background: var(--color-accent);
+  opacity: 0;
+  transform: translateX(calc(var(--active) * var(--segment)));
+  transition:
+    transform 300ms var(--ease-bounce),
+    opacity 200ms ease;
+}
+
+.theme-toggle__pill--open .theme-toggle__thumb {
+  opacity: 1;
+}
+
+.theme-toggle__segment {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: 0 0 var(--segment);
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-main);
+  cursor: pointer;
+  transition: color 200ms ease;
+}
+
+.theme-toggle__segment[aria-checked='true'] {
+  color: var(--color-main);
+}
+
+.theme-toggle__pill--open .theme-toggle__segment[aria-checked='true'] {
+  color: var(--color-on-accent);
+}
+
+.theme-toggle__segment:focus-visible {
+  outline: none;
+}
+
+.theme-toggle__pill:has(:focus-visible) {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
 }

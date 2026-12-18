@@ -73,3 +73,41 @@ export function computeStats(lockedDays, range, today) {
     longestStreak: getLongestStreak(lockedDays),
   };
 }
+
+/**
+ * Numbers for the small dashboard widgets next to the lion.
+ *
+ * @param {Set<string>} lockedDays
+ * @param {Date} today  Today at local midnight.
+ * @returns {{
+ *   lastSevenDays: { key: string, date: Date, isLocked: boolean, isToday: boolean }[],
+ *   weekLocked: number,
+ *   totalLocked: number,
+ *   consistency: number,   // 0–100, share of the last 365 days locked in
+ * }}
+ */
+export function computeWidgetStats(lockedDays, today) {
+  const todayKey = toDateKey(today);
+
+  const lastSevenDays = [];
+  for (let offset = 6; offset >= 0; offset--) {
+    const date = addDays(today, -offset);
+    const key = toDateKey(date);
+    lastSevenDays.push({ key, date, isLocked: lockedDays.has(key), isToday: key === todayKey });
+  }
+
+  const yearCount = countLockedInRange(lockedDays, addDays(today, -364), today);
+
+  // Only days up to today count toward the all-time total.
+  let totalLocked = 0;
+  for (const key of lockedDays) {
+    if (key <= todayKey) totalLocked++;
+  }
+
+  return {
+    lastSevenDays,
+    weekLocked: lastSevenDays.filter((day) => day.isLocked).length,
+    totalLocked,
+    consistency: Math.round((yearCount / 365) * 100),
+  };
+}

@@ -1,0 +1,50 @@
+/* ---- The hold-to-fill square ---- */
+.lock-square {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  padding: 0;
+  overflow: hidden;
+  border: 2px solid var(--color-accent);
+  border-radius: 14px;
+  background: var(--color-surface);
+  box-shadow: 0 6px 16px -8px var(--color-accent-glow);
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: box-shadow 150ms ease, transform 120ms var(--ease-out);
+}
+
+.lock-square:hover {
+  box-shadow: 0 0 0 4px var(--color-accent-glow), 0 8px 22px -6px var(--color-accent-glow);
+}
+
+.lock-square:active {
+  transform: scale(0.97);
+}
+
+.lock-square__fill {
+  position: absolute;
+  inset: 0;
+  background: var(--color-locked);
+  transform: scaleY(0);
+  transform-origin: bottom;
+  transition: transform 200ms ease;
+}
+
+/* Holding an empty square fills it up; holding a full one drains it. */
+.lock-square--holding .lock-square__fill {
+  transform: scaleY(1);
+  transition: transform var(--hold-ms) linear;
+}
+
+.lock-square--locked .lock-square__fill {
+  transform: scaleY(1);
+}
+
+.lock-square--locked.lock-square--holding .lock-square__fill {
+  transform: scaleY(0);
+}

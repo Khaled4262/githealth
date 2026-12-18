@@ -1,5 +1,7 @@
 /**
- * PopupApp — the toolbar widget: lock in today, see recent weeks, open the full tracker.
+ * PopupApp — the toolbar widget: the same top bar as the full app (theme
+ * toggle only), recent weeks with the hold-to-fill lock-in square, and a link
+ * to the full tracker.
  *
  * It reuses the web app's hooks and components (TodayCard, ContributionGraph),
  * so any improvement to those shows up here too. Only the layout is popup-specific.
@@ -8,17 +10,16 @@
  * extension, so they share the same localStorage — one set of locked-in days.
  */
 import { useMemo } from 'react';
+import LockSquare from '../components/LockSquare/LockSquare.jsx';
 import LogoMark from '../components/LogoMark/LogoMark.jsx';
 import ThemeToggle from '../components/ThemeToggle/ThemeToggle.jsx';
-import TodayCard from '../components/TodayCard/TodayCard.jsx';
 import ContributionGraph from '../components/ContributionGraph/ContributionGraph.jsx';
+import '../components/Header/Header.css';
 import { ExternalLinkIcon } from '../components/Icons/Icons.jsx';
 import { useLockedDays } from '../hooks/useLockedDays.js';
 import { useTheme } from '../hooks/useTheme.js';
 import { useToday } from '../hooks/useToday.js';
 import { addDays, buildCalendarWeeks, startOfWeek, toDateKey } from '../utils/date.js';
-import { computeStats } from '../utils/stats.js';
-import { pluralize } from '../utils/text.js';
 
 /** How many weeks of history fit comfortably in the popup's width. */
 const POPUP_WEEK_COUNT = 13;
@@ -40,7 +41,7 @@ function openFullTracker() {
 
 export default function PopupApp() {
   const today = useToday();
-  const { theme, toggleTheme } = useTheme();
+  const { theme, setTheme } = useTheme();
   const { lockedDays, toggleDay } = useLockedDays();
 
   const range = useMemo(
@@ -48,32 +49,24 @@ export default function PopupApp() {
     [today],
   );
   const weeks = useMemo(() => buildCalendarWeeks(range, today), [range, today]);
-  const stats = useMemo(() => computeStats(lockedDays, range, today), [lockedDays, range, today]);
   const todayKey = toDateKey(today);
 
   return (
     <main className="popup">
-      <header className="popup__header">
-        <div className="popup__brand">
-          <LogoMark size={24} />
-          GitHealth
+      {/* Same top bar as the full app (Header), with only the theme toggle. */}
+      <header className="header">
+        <div className="header__brand">
+          <LogoMark />
+          <h1 className="header__title">GitHealth</h1>
         </div>
-        <ThemeToggle theme={theme} onToggle={toggleTheme} />
+        <div className="header__actions">
+          <ThemeToggle theme={theme} onChange={setTheme} />
+        </div>
       </header>
 
-      <TodayCard
-        today={today}
-        isLocked={lockedDays.has(todayKey)}
-        currentStreak={stats.currentStreak}
-        onToggle={() => toggleDay(todayKey)}
-      />
-
-      <section className="card" aria-labelledby="popup-graph-title">
+      <section className="card" aria-label={`Last ${POPUP_WEEK_COUNT} weeks`}>
         <div className="popup__graph-header">
-          <h2 id="popup-graph-title" className="card__title">
-            Last {POPUP_WEEK_COUNT} weeks
-          </h2>
-          <p className="card__subtitle">Best: {pluralize(stats.longestStreak, 'day')}</p>
+          <LockSquare isLocked={lockedDays.has(todayKey)} onToggle={() => toggleDay(todayKey)} />
         </div>
         <ContributionGraph weeks={weeks} lockedDays={lockedDays} onToggleDay={toggleDay} showHint={false} />
       </section>

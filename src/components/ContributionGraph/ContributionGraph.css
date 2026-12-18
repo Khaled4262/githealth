@@ -29,6 +29,14 @@
   margin-inline: auto;
 }
 
+/* Without the weekday column: month labels above the squares only. */
+.graph__body--no-weekdays {
+  grid-template-columns: max-content;
+  grid-template-areas:
+    'months'
+    'grid';
+}
+
 /* ---- Month labels ---- */
 .graph__months {
   grid-area: months;
@@ -66,26 +74,9 @@
   gap: var(--cell-gap);
 }
 
-/* ---- Footer: hint + legend ---- */
-.graph__footer {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-  margin-top: var(--space-4);
-}
-
+/* ---- Usage hint ---- */
 .graph__hint {
-  font-size: 12px;
-  color: var(--color-text-muted);
-}
-
-.graph-legend {
-  display: flex;
-  margin-left: auto; /* stays right-aligned even when the hint is hidden */
-  align-items: center;
-  gap: 6px;
+  margin-top: var(--space-4);
   font-size: 12px;
   color: var(--color-text-muted);
 }

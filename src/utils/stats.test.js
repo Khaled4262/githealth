@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { computeStats, getCurrentStreak, getLongestStreak } from './stats.js';
+import { computeStats, computeWidgetStats, getCurrentStreak, getLongestStreak } from './stats.js';
 
 const today = new Date(2026, 8, 15); // Sep 15, 2026
 
@@ -49,5 +49,26 @@ describe('computeStats', () => {
       currentStreak: 2,
       longestStreak: 3,
     });
+  });
+});
+
+describe('computeWidgetStats', () => {
+  const days = new Set(['2026-08-31', '2026-09-01', '2026-09-10', '2026-09-14', '2026-09-15', '2026-09-20']);
+  const stats = computeWidgetStats(days, today);
+
+  it('lists the last seven days, oldest first, ending today', () => {
+    expect(stats.lastSevenDays.map((day) => day.key)).toEqual([
+      '2026-09-09', '2026-09-10', '2026-09-11', '2026-09-12', '2026-09-13', '2026-09-14', '2026-09-15',
+    ]);
+    expect(stats.lastSevenDays.at(-1).isToday).toBe(true);
+    expect(stats.weekLocked).toBe(3);
+  });
+
+  it('ignores future days in the all-time total', () => {
+    expect(stats.totalLocked).toBe(5);
+  });
+
+  it('reports the share of the last 365 days as a percentage', () => {
+    expect(stats.consistency).toBe(Math.round((5 / 365) * 100));
   });
 });

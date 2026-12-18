@@ -31,5 +31,10 @@ export function useLockedDays() {
     });
   }, []);
 
-  return { lockedDays, toggleDay };
+  /** Adds days from an imported backup. Merges: days already locked in stay locked in. */
+  const importDays = useCallback((dateKeys) => {
+    setLockedDays((previous) => new Set([...previous, ...dateKeys]));
+  }, []);
+
+  return { lockedDays, toggleDay, importDays };
 }

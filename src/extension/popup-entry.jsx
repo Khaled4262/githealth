@@ -4,10 +4,11 @@
  */
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import PopupApp from './PopupApp.jsx';
-import { getInitialTheme } from '../hooks/useTheme.js';
+import '../styles/fonts.css';
 import '../styles/tokens.css';
 import '../styles/base.css';
+import PopupApp from './PopupApp.jsx';
+import { getInitialTheme } from '../hooks/useTheme.js';
 import './popup.css';
 
 document.documentElement.dataset.theme = getInitialTheme();

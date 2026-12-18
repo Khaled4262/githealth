@@ -1,0 +1,43 @@
+.hold-button {
+  position: relative;
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.hold-button__fill {
+  position: absolute;
+  inset: 0;
+  background: var(--color-accent);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 180ms ease;
+}
+
+.hold-button--holding .hold-button__fill {
+  transform: scaleX(1);
+  transition: transform var(--hold-ms) linear;
+}
+
+.hold-button__content {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.hold-button--holding {
+  color: var(--color-on-accent);
+}
+
+/* The fill shows hold progress, so hover only strengthens the glow here. */
+.hold-button:hover {
+  background: var(--color-surface);
+  color: var(--color-main);
+}
+
+.hold-button.hold-button--holding:hover,
+.hold-button--holding {
+  color: var(--color-on-accent);
+}

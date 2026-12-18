@@ -1,68 +1,68 @@
 /*
- * Layout:
+ * Layout (left-aligned, filling the content column edge to edge):
  *
- *   ┌───────────────┬───────┐
- *   │               │ streak│
- *   │   lion (1:1)  ├───────┤
- *   │               │ streak│
- *   └───────────────┴───────┘
+ *   ┌───────────────┬──────────┬──────────┐
+ *   │               │  streak  │  7 days  │
+ *   │   lion (1:1)  ├──────────┼──────────┤
+ *   │               │ PR cube  │ consist. │
+ *   └───────────────┴──────────┴──────────┘
  *
- * The two small squares are each half the lion's height (minus the gap), so
- * stacking them lines up exactly with the lion's bottom edge. Every tile gets
- * its square shape from `aspect-ratio: 1`, so the maths holds at any width.
+ * The two widget rows are each half the lion's height (minus the gap), so the
+ * grid's bottom edge lines up with the lion's. The widget columns take all the
+ * remaining width, so the row always reaches the right edge.
  */
 
 .overview {
-  --lion-size: clamp(220px, 40vw, 420px);
-  --tile-size: calc((var(--lion-size) - var(--space-5)) / 2);
+  --lion-size: clamp(240px, 34vw, 360px);
+  --row-size: calc((var(--lion-size) - var(--space-5)) / 2);
 
   display: grid;
-  grid-template-columns: var(--lion-size) var(--tile-size);
+  grid-template-columns: var(--lion-size) repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(var(--row-size), auto));
   gap: var(--space-5);
-  justify-content: center;
 }
 
 .overview__lion {
   grid-row: span 2;
+  align-self: start;
+  width: 100%;
 }
 
-/*
- * The squares shrink with the window, so their text scales with them (cqw = 1%
- * of the tile's width). Fixed font sizes would outgrow the square on a narrow
- * window and push the stack past the lion's bottom edge.
- */
-.overview .stat-tile {
-  aspect-ratio: 1;
-  container-type: inline-size;
-  padding: clamp(12px, 8cqw, 20px);
-}
-
-.overview .stat-tile__label {
-  font-size: clamp(11px, 9cqw, 13px);
-}
-
-.overview .stat-tile__value {
-  font-size: clamp(22px, 21cqw, 32px);
-}
-
-.overview .stat-tile__unit {
-  font-size: clamp(11px, 9cqw, 14px);
-}
-
-.overview .stat-tile__hint {
-  font-size: clamp(10px, 8cqw, 12px);
-}
-
-/* On narrow screens: lion on top, the two squares side by side underneath. */
-@media (max-width: 680px) {
+/* Medium widths: lion as a wide banner on top, widgets in a 2×2 grid below. */
+@media (max-width: 860px) {
   .overview {
-    --lion-size: 100%;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--space-3);
+    grid-template-rows: none;
+    gap: var(--space-4);
   }
 
   .overview__lion {
-    grid-column: span 2;
+    grid-column: 1 / -1;
     grid-row: auto;
+    aspect-ratio: 2.4;
+  }
+
+  .overview .stat-tile,
+  .overview .lift-cube {
+    min-height: 168px;
+  }
+}
+
+/* Phones: one column. */
+@media (max-width: 520px) {
+  .overview {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .overview__lion {
+    aspect-ratio: 1.8;
+  }
+
+  .overview .stat-tile {
+    min-height: 0;
+  }
+
+  .overview .lift-cube {
+    min-height: 168px;
   }
 }

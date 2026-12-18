@@ -8,7 +8,10 @@
   top: calc(100% + var(--space-2));
   right: 0;
   z-index: 20;
-  width: min(300px, calc(100vw - 2 * var(--space-4)));
+  width: min(340px, calc(100vw - 2 * var(--space-4)));
+  max-height: calc(100vh - 96px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
   padding: var(--space-4);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
@@ -52,7 +55,7 @@
   margin-top: var(--space-2);
   font-size: 13px;
   font-weight: 500;
-  color: var(--color-locked-text);
+  color: var(--color-main);
 }
 
 @keyframes settings-menu-in {
@@ -64,4 +67,301 @@
     opacity: 1;
     transform: translateY(0);
   }
+}
+
+/* ---- "More": rare settings, hidden until asked for ---- */
+.settings-menu__more {
+  margin-top: var(--space-3);
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--color-border);
+}
+
+.settings-menu__more-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--hit-target);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-main);
+  list-style: none;
+  cursor: pointer;
+}
+
+.settings-menu__more-toggle::-webkit-details-marker {
+  display: none;
+}
+
+.settings-menu__more-icon {
+  transition: transform 200ms var(--ease-out);
+}
+
+.settings-menu__more[open] .settings-menu__more-icon {
+  transform: rotate(180deg);
+}
+
+/* Label on the left, control on the right. */
+.settings-menu__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.settings-menu__counts {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+}
+
+.settings-menu__count {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.settings-menu__count-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+/* ---- Weight input with its unit ---- */
+.weight-field {
+  display: inline-flex;
+  align-items: center;
+  height: var(--hit-target);
+  padding-right: var(--space-3);
+  border: 1.5px solid var(--color-accent);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: 0 6px 16px -8px var(--color-accent-glow);
+  transition: box-shadow 150ms ease;
+}
+
+.weight-field:hover,
+.weight-field:focus-within {
+  box-shadow: 0 0 0 4px var(--color-accent-glow);
+}
+
+.weight-field__input {
+  width: 72px;
+  height: 100%;
+  padding: 0 var(--space-2) 0 var(--space-3);
+  border: 0;
+  background: transparent;
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 700;
+  text-align: right;
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+
+.weight-field__input::-webkit-inner-spin-button,
+.weight-field__input::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.weight-field__input:focus-visible {
+  outline: none;
+}
+
+.weight-field__unit {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+.settings-menu__more-body .settings-menu__action {
+  margin-bottom: var(--space-2);
+}
+
+.settings-menu__more-body .settings-menu__status {
+  margin: 0 0 var(--space-2);
+}
+
+.settings-menu__status--error {
+  color: var(--color-danger);
+}
+
+/* ---- Icon morph: download → checkmark ---- */
+.icon-morph {
+  display: inline-grid;
+}
+
+.icon-morph > svg {
+  grid-area: 1 / 1;
+  transition:
+    opacity 200ms ease,
+    transform 320ms var(--ease-bounce);
+}
+
+.icon-morph__to,
+.icon-morph--done .icon-morph__from {
+  opacity: 0;
+  transform: scale(0.3) rotate(-45deg);
+}
+
+.icon-morph--done .icon-morph__to {
+  opacity: 1;
+  transform: none;
+}
+
+.settings-menu__field-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+/* ---- Add PR: expands and shrinks in place ---- */
+.add-pr__toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: var(--hit-target);
+  padding: 0 var(--space-3);
+  border: 1.5px solid var(--color-accent);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-main);
+  box-shadow: 0 6px 16px -8px var(--color-accent-glow);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: box-shadow 150ms ease, background-color 150ms ease;
+}
+
+.add-pr__toggle:hover {
+  box-shadow: 0 0 0 4px var(--color-accent-glow);
+}
+
+.add-pr__title {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.add-pr__chevron {
+  transition: transform 260ms var(--ease-out);
+}
+
+.add-pr--open .add-pr__chevron {
+  transform: rotate(180deg);
+}
+
+/* Grid-rows trick: animates from 0 to the content's natural height. */
+.add-pr__body {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 320ms var(--ease-out),
+    opacity 220ms ease;
+}
+
+.add-pr--open .add-pr__body {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.add-pr__inner {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-height: 0;
+  overflow: hidden;
+  padding: 4px; /* room for glows and focus rings */
+  margin: 0 -4px;
+}
+
+.add-pr--open .add-pr__inner {
+  padding-top: var(--space-3);
+}
+
+.add-pr__inner .settings-menu__counts {
+  margin-top: 0;
+}
+
+.add-pr__save {
+  margin-top: 0;
+}
+
+/* Saved: the button pulses once while the icon morphs into a checkmark. */
+.add-pr__save--saved {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  animation: pr-saved-pulse 700ms ease-out;
+}
+
+.button.add-pr__save--saved:hover {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+@keyframes pr-saved-pulse {
+  0% {
+    box-shadow: 0 0 0 0 var(--color-accent-glow);
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.02);
+  }
+  100% {
+    box-shadow: 0 0 0 14px transparent;
+    transform: scale(1);
+  }
+}
+
+/* ---- Photos ---- */
+.photos__grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--space-2);
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.photos__item {
+  position: relative;
+  aspect-ratio: 1;
+}
+
+.photos__thumb {
+  width: 100%;
+  height: 100%;
+  border-radius: var(--radius-sm);
+  object-fit: cover;
+}
+
+.photos__remove {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 1.5px solid var(--color-danger);
+  border-radius: 50%;
+  background: var(--color-surface);
+  color: var(--color-danger);
+  cursor: pointer;
+}
+
+/* Bigger invisible tap area than the visible circle. */
+.photos__remove::after {
+  content: '';
+  position: absolute;
+  inset: -10px;
+}
+
+.photos__remove:hover {
+  background: var(--color-danger);
+  color: #ffffff;
 }

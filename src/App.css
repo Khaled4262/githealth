@@ -1,36 +1,30 @@
 /* Page-level layout. Component styles live next to each component. */
 
+/*
+ * One content column. The top bar and every section share the same max width,
+ * and nothing inside may push the page wider than the top bar.
+ */
 .app {
-  max-width: 1040px;
+  width: 100%;
+  max-width: var(--content-max);
   margin: 0 auto;
-  padding: var(--space-8) var(--space-5) 48px;
+  padding: var(--space-6) var(--space-5) var(--space-8);
+  overflow-x: clip;
 }
 
 .app__main {
   display: flex;
   flex-direction: column;
   gap: var(--space-5);
-  margin-top: 28px;
+  margin-top: 88px; /* room for the runner on top of the today bar */
 }
 
-.app__graph-header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-  margin-bottom: var(--space-5);
-}
-
-.app__footer {
-  margin-top: var(--space-8);
-  text-align: center;
-  font-size: 13px;
-  color: var(--color-text-muted);
+.app__main > * {
+  min-width: 0;
 }
 
 @media (max-width: 600px) {
   .app {
-    padding: var(--space-5) var(--space-4) var(--space-8);
+    padding: var(--space-4) var(--space-4) var(--space-6);
   }
 }

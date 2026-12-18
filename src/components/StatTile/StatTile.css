@@ -1,27 +1,49 @@
 .stat-tile {
   display: flex;
   flex-direction: column;
-  justify-content: center; /* centers the number inside the square */
-  padding: 18px var(--space-5);
+  min-width: 0;
+  padding: var(--space-5);
+}
+
+.stat-tile__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
 }
 
 .stat-tile__label {
+  font-family: var(--font-sans);
   font-size: 13px;
-  font-weight: 500;
-  color: var(--color-text-muted);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--color-main);
 }
 
+.stat-tile__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 0;
+}
+
+/* Shared pieces used inside widgets. */
 .stat-tile__value {
-  margin-top: var(--space-1);
-  font-size: 28px;
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  font-family: var(--font-display);
+  font-size: 34px;
   font-weight: 700;
   line-height: 1.1;
   letter-spacing: -0.02em;
-  font-variant-numeric: tabular-nums;
+  color: var(--color-text);
 }
 
 .stat-tile__unit {
-  margin-left: var(--space-1);
+  font-family: var(--font-sans);
   font-size: 14px;
   font-weight: 500;
   letter-spacing: 0;
@@ -29,7 +51,21 @@
 }
 
 .stat-tile__hint {
-  margin-top: 2px;
-  font-size: 12px;
+  font-size: 12.5px;
   color: var(--color-text-muted);
+}
+
+.stat-tile__bar {
+  height: 8px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--color-cell-empty);
+}
+
+.stat-tile__bar-fill {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--color-locked);
+  transform-origin: left;
+  transition: width 600ms var(--ease-out);
 }

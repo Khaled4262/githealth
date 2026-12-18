@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { parseLockedDays, serializeLockedDays } from './storage.js';
+import { buildBackup, parseBackupPrs, parseLockedDays, serializeLockedDays } from './storage.js';
+import { defaultLiftData } from './lifts.js';
 
 describe('parseLockedDays', () => {
   it('reads the standard backup shape', () => {
@@ -23,5 +24,20 @@ describe('serializeLockedDays', () => {
     const data = serializeLockedDays(new Set(['2026-09-15', '2026-01-01']));
     expect(data).toEqual({ version: 1, lockedDays: ['2026-01-01', '2026-09-15'] });
     expect(parseLockedDays(JSON.stringify(data)).days).toEqual(data.lockedDays);
+  });
+});
+
+describe('backup PRs', () => {
+  it('includes the PRs in the backup and reads them back', () => {
+    const prs = defaultLiftData();
+    prs.lifts.bench = { weightKg: 100, bodyweightKg: 80, sets: 1, reps: 3, date: '2026-12-18' };
+    const text = JSON.stringify(buildBackup(new Set(['2026-12-18']), prs));
+
+    expect(parseLockedDays(text).days).toEqual(['2026-12-18']);
+    expect(parseBackupPrs(text)).toEqual(prs);
+  });
+
+  it('returns null for older backups without PRs', () => {
+    expect(parseBackupPrs(JSON.stringify({ version: 1, lockedDays: [] }))).toBeNull();
   });
 });

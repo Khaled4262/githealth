@@ -1,0 +1,47 @@
+/* One pill: [ − | value | + ]. Each half is a 44px target. */
+.count-stepper {
+  display: inline-grid;
+  grid-template-columns: var(--hit-target) minmax(32px, auto) var(--hit-target);
+  align-items: stretch;
+  height: var(--hit-target);
+  overflow: hidden;
+  border: 1.5px solid var(--color-accent);
+  border-radius: 999px;
+  background: var(--color-surface);
+  color: var(--color-main);
+  box-shadow: 0 6px 16px -8px var(--color-accent-glow);
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+  transition: box-shadow 150ms ease;
+}
+
+.count-stepper:hover {
+  box-shadow: 0 0 0 4px var(--color-accent-glow);
+}
+
+.count-stepper__half {
+  display: grid;
+  place-items: center;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+.count-stepper__half:hover {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+.count-stepper__half--off {
+  opacity: 0.35;
+}
+
+.count-stepper__value {
+  display: grid;
+  place-items: center;
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text);
+}
