@@ -1,6 +1,6 @@
 /**
- * Header — the top bar: logo and name on the left; on the right the command
- * palette button (Ctrl K), then the theme toggle, then settings at the far right.
+ * Header — the top bar: logo and name on the left; on the right the theme
+ * toggle, then settings, then the command palette button (Ctrl K) at the far right.
  *
  * @param {Object} props
  * @param {'light' | 'dark'} props.theme
@@ -34,6 +34,8 @@ export default function Header({
       </div>
 
       <div className="header__actions">
+        <ThemeToggle theme={theme} onChange={onChangeTheme} />
+        <SettingsMenu lockedDays={lockedDays} onImportDays={onImportDays} lifts={lifts} photos={photos} />
         <button
           type="button"
           className="button header__palette"
@@ -43,8 +45,6 @@ export default function Header({
         >
           <kbd>{PALETTE_SHORTCUT}</kbd>
         </button>
-        <ThemeToggle theme={theme} onChange={onChangeTheme} />
-        <SettingsMenu lockedDays={lockedDays} onImportDays={onImportDays} lifts={lifts} photos={photos} />
       </div>
     </header>
   );

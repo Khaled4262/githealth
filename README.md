@@ -1,19 +1,50 @@
 # GitHealth
 
 A GitHub-style contribution graph for your health. Each day you're **locked in**
-(you ate well, trained, slept, whatever "locked in" means to you), click its
-square and it turns green. Over time you get a year of rounded green squares,
-plus your streaks.
+(you ate well, trained, slept, whatever "locked in" means to you), hold the
+square and it fills up green. Over time you get a year of green squares, your
+streaks, and your lifting PRs next to them.
 
-- **Yes/no tracking.** Each day is either locked in or not.
-- **One-click "Lock in today"** button, with a streak message.
-- **Overview row:** a square lion panel with the current-streak and
-  longest-streak squares stacked beside it.
-- **Graph views:** the last 12 months, or any single year.
-- **Light and dark theme.** It follows your system setting and remembers your choice.
-- **Settings panel** (the gear icon), with **Export backup**.
-- **Browser extension:** a toolbar widget plus the full tracker, sharing the same data.
-- **Keyboard support:** Tab into the graph, move with the arrow keys, toggle with Enter or Space.
+Everything stays in your browser. There is no account, no server and no tracking.
+
+![GitHealth dashboard, light theme](docs/screenshots/dashboard-light.png)
+
+![GitHealth dashboard, dark theme](docs/screenshots/dashboard-dark.png)
+
+## Features
+
+- **Hold to lock in.** The bar under the header has one empty square. Hold it
+  until it fills and today counts; hold a full square to undo. Enter or Space
+  toggles it instantly.
+- **A runner on the bar.** He runs along the top of the bar. Hover over him
+  (or focus him) and he stops to say something motivating.
+- **Widgets** beside the lion panel:
+  - **Streak:** current and longest streak, with a bar toward your best.
+  - **Last 7 days:** one dot per day.
+  - **PR cube:** your bench press PR with its date, sets × reps and how it
+    compares with your bodyweight. Double-click to turn it to your deadlift PR.
+  - **Consistency:** the share of the last year you were locked in, plus your
+    all-time total.
+- **Lion panel slideshow.** The lion, then any photos you add, changing with an
+  up/down cube turn. Click, swipe or use the arrow keys to change them.
+- **Calendar:** the last 12 months as rounded squares with month names. Click a
+  square to toggle that day, or Tab in and use the arrow keys.
+- **Theme toggle:** click it and it widens into a sun | moon pill, the circle
+  slides across, the theme switches, and it shrinks back.
+- **Command palette:** **Ctrl K** (⌘ K on a Mac) or the Ctrl K button to lock
+  in today, switch theme, switch kg/lb or export a backup.
+- **Settings** (the gear):
+  - **Add PR:** pick bench press or deadlift, switch kg/lb, enter the weight,
+    your bodyweight, the date, sets and reps, then hold **Update PR**.
+  - **Photos:** **Browse photos** to pick and preview, then **Add photos**.
+  - **More:** import a backup, hold to export one, privacy and terms, and
+    **Hold to delete from this device**.
+- **Browser extension:** a toolbar popup with the last 13 weeks and the lock-in
+  square, plus the full tracker in a tab.
+- **Accessible:** 44px targets, full keyboard control, visible focus and
+  reduced-motion support.
+
+![Settings with Add PR open](docs/screenshots/settings-add-pr.png)
 
 ---
 
@@ -23,72 +54,87 @@ Requires [Node.js](https://nodejs.org) 22 or newer.
 
 ```bash
 npm install
-```
-
-```bash
 npm run dev
 ```
 
 Then open the URL it prints (usually http://localhost:5173).
 
-| Script                    | What it does                                                   |
-| ------------------------- | -------------------------------------------------------------- |
-| `npm run dev`             | Start the web version with hot reload                          |
-| `npm run build`           | Build the web version into `dist/`                             |
-| `npm run preview`         | Serve the web build locally                                    |
-| `npm run build:extension` | Build the browser extension into `dist-extension/`             |
-| `npm run icons`           | Build all logo images from `assets/logo.jpg`                   |
-| `npm test`                | Run the unit tests (Vitest)                                    |
+| Script                    | What it does                                       |
+| ------------------------- | -------------------------------------------------- |
+| `npm run dev`             | Start the web version with hot reload              |
+| `npm run build`           | Build the web version into `dist/`                 |
+| `npm run preview`         | Serve the web build locally                        |
+| `npm run build:extension` | Build the browser extension into `dist-extension/` |
+| `npm run icons`           | Build all logo images from `assets/logo.jpg`       |
+| `npm test`                | Run the unit tests (Vitest)                        |
+
+Run `npm install` again whenever `package.json` changes (for example after
+pulling new fonts or dependency updates).
 
 ---
 
-## Browser extension (toolbar widget)
+## Browser extension
 
-The extension is the main way to use GitHealth every day:
+![The extension's toolbar popup](docs/screenshots/extension-popup.png)
 
-- **Toolbar popup:** lock in today, see your streak and the last 13 weeks.
-- **Full tracker:** click **Open full tracker** in the popup to get the whole
-  app in a tab.
+- **Toolbar popup:** the GitHealth top bar with the theme toggle, the last 13
+  weeks, and the hold-to-fill square to lock in today.
+- **Full tracker:** click **Open full tracker** to get the whole app in a tab.
 
-The popup and the full tracker are both pages of the same extension, so they
-**share the same data**.
+The popup and the full tracker share the same data.
 
-### Install it (Google Chrome)
+### Install or update it (Chrome or Edge)
 
 1. Build it:
    ```bash
    npm run build:extension
    ```
-2. Go to `chrome://extensions`.
-3. Turn on **Developer mode** (switch at the top right).
-4. Click **Load unpacked** and pick the `dist-extension` folder.
-5. Click the puzzle-piece icon in the toolbar, then the pin icon next to
-   **GitHealth** so it's always visible.
+2. Go to `chrome://extensions` (or `edge://extensions`).
+3. Turn on **Developer mode**.
+4. First time: click **Load unpacked** and pick the `dist-extension` folder.
+   After that: click the circular **Reload** arrow on the GitHealth card.
+5. Close the popup and open it again.
 
-**Edge** works the same way at `edge://extensions` (Developer mode is at the bottom left).
-
-After changing the code, run `npm run build:extension` again, then click
-**Reload** on the extension's card.
-
-### Opening it from your desktop
-
-Browser extensions can't be launched from a desktop icon. The quickest route is:
-
-- Keep the **GitHealth icon pinned** in the toolbar. One click opens the widget.
-- Open the full tracker and **pin the tab** (right-click the tab, then **Pin**)
-  so it's always there when the browser opens.
+Pin it from the puzzle-piece menu so it's always one click away. The browser
+keeps running the last build until you rebuild and reload, so repeat steps 1,
+4 and 5 after every code change.
 
 ### Where your data lives
 
-Browsers keep storage separate for each app and each address:
+| Where you use it                       | Data                        |
+| -------------------------------------- | --------------------------- |
+| Extension popup + full tracker         | Shared (the same data)      |
+| `npm run dev` / `npm run preview` site | Separate from the extension |
 
-| Where you use it                        | Data                          |
-| --------------------------------------- | ----------------------------- |
-| Extension popup + full tracker          | Shared (the same data)        |
-| `npm run dev` / `npm run preview` site  | Separate from the extension   |
+**Removing the extension deletes its data.** Export a backup from
+**Settings → More** to keep a copy.
 
-**Removing the extension deletes its data.** Use **Settings → Export backup**
-regularly to keep a copy.
+---
+
+## Privacy and security
+
+GitHealth is a static app with no backend. A security review (December 2026)
+checked dependencies, untrusted input and page lockdown. What's in place:
+
+- **No network use.** Fonts are bundled, and the web build and extension ship
+  a strict Content Security Policy: only the app's own scripts run (plus the
+  hash of the one inline theme script on the web build), with no plugins, no
+  `<base>` hijacking and no form posts.
+- **No extension permissions,** so it can't read the sites you visit.
+- **Imported backups are untrusted.** Files over 1 MB are refused; every day
+  must be a real date; PRs are rebuilt field by field (numbers checked, counts
+  clamped to 1–99), so unknown or malicious fields are ignored.
+- **Photos are re-encoded.** Only images up to 25 MB and 50 megapixels are
+  accepted; each is redrawn as a JPEG (max 1200px), which strips
+  metadata such as GPS location. Only these JPEGs are shown back.
+- **No HTML injection paths.** No `innerHTML`, `dangerouslySetInnerHTML` or
+  `eval`.
+- **Dependencies:** `npm audit` reports 0 vulnerabilities.
+- **Limits:** `localStorage` isn't encrypted and backups are plain JSON, so
+  keep them private. **Hold to delete from this device** removes all
+  GitHealth data.
+
+Please report security issues privately to the repository owner.
 
 ---
 
@@ -97,57 +143,42 @@ regularly to keep a copy.
 ```
 githealth/
 ├── index.html                  # Web version: HTML shell + inline theme script
-├── public/favicon.png          # Browser tab icon (generated by `npm run icons`)
-├── vite.config.js              # Web build
+├── vite.config.js              # Web build (adds the Content Security Policy)
 ├── vite.extension.config.js    # Extension build (popup + tracker pages)
-├── assets/
-│   └── logo.jpg                # The original logo photo (input for `npm run icons`)
-├── scripts/
-│   └── generate-icons.mjs      # Crops the photo into a round logo at every size (uses sharp)
+├── docs/screenshots/           # Images used in this README
+├── assets/logo.jpg             # The original logo photo (input for `npm run icons`)
+├── scripts/generate-icons.mjs  # Crops the photo into a round logo at every size (sharp)
 └── src/
     ├── main.jsx                # Web entry point
     ├── App.jsx                 # The full tracker: layout + state wiring
-    ├── App.css
     ├── constants.js            # Storage keys, labels, tunable values
-    │
-    ├── extension/              # Browser extension
-    │   ├── popup.html          # Toolbar popup page
-    │   ├── popup-entry.jsx
-    │   ├── PopupApp.jsx        # Popup layout (reuses TodayCard + ContributionGraph)
-    │   ├── popup.css
-    │   ├── tracker.html        # Full tracker page (renders <App />)
-    │   ├── tracker-entry.jsx
-    │   └── public/             # Copied as-is: manifest.json, icons/
-    │
-    ├── hooks/                  # Stateful logic
-    │   ├── useLockedDays.js    # The locked-in days (Set) + saving to localStorage
+    ├── extension/              # Popup + tracker pages, manifest.json, icons
+    ├── hooks/
+    │   ├── useLockedDays.js    # Locked-in days (Set) + saving, importing
+    │   ├── useLifts.js         # PRs and the kg/lb unit
+    │   ├── usePhotos.js        # Your photos for the lion panel
+    │   ├── useHold.js          # Press-and-hold to confirm (with keyboard fallback)
     │   ├── useTheme.js         # Light/dark theme
     │   └── useToday.js         # Today's date, refreshed at midnight
-    │
-    ├── utils/                  # Pure functions (no React), unit-tested
-    │   ├── date.js             # Date keys, day math, building the calendar grid
-    │   ├── range.js            # "Last 12 months" / year ranges
+    ├── utils/                  # Pure functions, unit-tested (*.test.js)
+    │   ├── date.js             # Date keys, day math, the calendar grid
     │   ├── stats.js            # Streaks, counts, consistency
-    │   ├── storage.js          # localStorage + JSON backup export
-    │   ├── text.js             # pluralize()
-    │   └── *.test.js
-    │
-    ├── styles/
-    │   ├── tokens.css          # Design tokens: colors, spacing, radii (light + dark)
-    │   └── base.css            # Reset, typography, shared .card, .button, .icon-button
-    │
+    │   ├── lifts.js            # PR data, kg/lb conversion, validation
+    │   ├── photos.js           # Photo shrinking + storage
+    │   ├── storage.js          # localStorage, backups, delete-all
+    │   ├── range.js, keyboard.js, text.js
+    ├── styles/                 # tokens.css (colors, sizes), base.css, fonts.css
     └── components/             # One folder per component: JSX + CSS side by side
-        ├── Header/             # Brand + settings + theme toggle
-        ├── Overview/           # Lion square + the two streak squares
-        ├── LionCard/           # Square lion photo panel
-        ├── StatTile/           # One number with a label and hint
-        ├── LogoMark/
-        ├── SettingsMenu/       # Gear button + settings panel (Export backup)
-        ├── ThemeToggle/
-        ├── TodayCard/
-        ├── RangeSelect/
-        ├── ContributionGraph/  # ContributionGraph, DayCell, GraphLegend
-        └── Icons/
+        ├── Header/             # Logo, theme toggle, settings, Ctrl K
+        ├── ThemeToggle/        # Expanding segmented toggle
+        ├── TodayCard/ LockSquare/ Runner/
+        ├── Overview/           # Lion panel + the 2×2 widgets
+        ├── LionCard/           # Photo slideshow with cube turns
+        ├── Widgets/ LiftCube/ StatTile/ Odometer/
+        ├── ContributionGraph/  # The calendar
+        ├── SettingsMenu/       # Panel, Add PR, Photos, privacy, backup
+        ├── CommandPalette/ HoldButton/ CountStepper/ UnitToggle/ SegmentedControl/
+        └── Icons/ LogoMark/
 ```
 
 > **Windows note:** Windows treats `Popup.jsx` and `popup.jsx` as the same file.
@@ -157,116 +188,4 @@ githealth/
 
 ## How it works
 
-### Data flow
-
-State flows one way, from the top down:
-
-```
-hooks (useToday, useTheme, useLockedDays)    ← state lives here
-        │
-        ▼
-App.jsx / PopupApp.jsx derive range → weeks, stats   ← using pure functions from utils/
-        │
-        ▼
-components render props, call callbacks      ← e.g. onToggleDay(dateKey)
-```
-
-Components never write to storage themselves. They get data as props and report
-user actions through callbacks. The popup and the full app are just two layouts
-built from the same hooks and components.
-
-### Date keys
-
-Every day is identified by a local **date key** string, `"YYYY-MM-DD"`.
-
-- It's safe across time zones. The app never uses `toISOString()`, which
-  converts to UTC and can shift a date by a day.
-- Date keys compare correctly as plain strings: `"2026-01-02" < "2026-01-10"`.
-- Day math uses calendar arithmetic (`new Date(y, m, d + n)`), so daylight
-  saving changes can't skip or repeat a day.
-
-### Data model
-
-The locked-in days are stored in memory as a `Set<string>` of date keys, which
-gives instant lookups while drawing about 370 squares. In localStorage (key
-`githealth:locked-days`) and in exported backups, the data looks like this:
-
-```json
-{
-  "version": 1,
-  "lockedDays": ["2026-09-14", "2026-09-15"]
-}
-```
-
-When saved data is loaded, invalid entries are skipped, so one bad value can't
-wipe the rest.
-
-### The graph
-
-`buildCalendarWeeks()` returns an array of weeks, and each week has 7 days
-(Sunday to Saturday). The first and last weeks are padded so every column is
-full. The CSS grid uses `grid-auto-flow: column` with 7 rows, so the days can be
-rendered as one flat list in date order.
-
-- **Rounded squares:** `--cell-radius: 4px` on a 13px square (about 30%), plus a
-  soft inner highlight on green squares.
-- **Performance:** `DayCell` is wrapped in `React.memo` with stable callbacks.
-  Toggling a day re-renders only that one square.
-- **Accessibility:** each square is a toggle button (`aria-pressed`). Only one
-  square is tabbable at a time (a "roving tabindex"), and the arrow keys move
-  between days. Animations respect `prefers-reduced-motion`.
-- On narrow screens the graph scrolls sideways and always opens on the most
-  recent weeks, including after a resize.
-
-### Streak rules
-
-- **Current streak** counts back from today. If today isn't locked in yet, the
-  streak ending yesterday still counts, because you have until the end of the
-  day to keep it going.
-- **Longest streak** is the longest run of back-to-back days in all your data.
-
-### The logo
-
-Every logo image comes from one photo, `assets/logo.jpg`:
-
-```bash
-npm run icons
-```
-
-`scripts/generate-icons.mjs` crops a square around the lion, boosts the
-contrast, adds a green ring, cuts it into a circle, and writes each size:
-the extension icons, the header logo (`src/assets/logo.png`) and the browser
-tab icon (`public/favicon.png`). It also writes the full photo, resized, to
-`src/assets/lion.jpg` for the tracker's lion panel.
-
-Both builds run this step first, so the images can't fall out of date.
-
-To reframe it, edit `CROP` at the top of that script (`centerX`, `centerY` and
-`size` are fractions of the photo, so they work at any resolution) and run the
-command again. Replacing `assets/logo.jpg` with a different photo and re-running
-swaps the logo everywhere.
-
-### Theming
-
-All colors are CSS variables in `src/styles/tokens.css`. Dark mode overrides
-them under `[data-theme='dark']`. Change the look by editing the tokens only.
-
-The web version sets the theme with an inline script in `index.html` so the
-page never flashes the wrong colors. Extensions don't allow inline scripts, so
-the extension pages set the theme in their `*-entry.jsx` files before rendering.
-
----
-
-## Extending it
-
-| Idea | Where to change |
-| --- | --- |
-| **More settings** | Add a `<section>` to `components/SettingsMenu/SettingsMenu.jsx`. |
-| **Intensity levels** (shades of green, like GitHub) | Change the state in `useLockedDays` from a `Set` to a `Map<dateKey, level>`. Add `--color-level-1…4` tokens, a `day-cell--level-N` class in `DayCell`, and update the legend. |
-| **Multiple habits** (workout, sleep, water, and so on) | Store `Map<dateKey, string[]>` and score each day by how many habits were checked. |
-| **Streak badge on the toolbar icon** | Add a background service worker that calls `chrome.action.setBadgeText`. |
-| **Monday-first weeks** | Update `startOfWeek` / `endOfWeek` in `utils/date.js` and `WEEKDAY_LABELS` in `constants.js`. |
-| **Sync across devices** | Replace the functions in `utils/storage.js` with API calls. Nothing else needs to change. |
-
-Put new logic in `utils/` as pure functions and add a matching `*.test.js` file.
-Keep components focused on rendering.
+![How GitHealth works: you interact with components, hooks hold the state and save it to localStorage, utils compute stats](docs/how-it-works.svg)

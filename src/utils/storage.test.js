@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildBackup, parseBackupPrs, parseLockedDays, serializeLockedDays } from './storage.js';
+import { buildBackup, clearAllData, parseBackupPrs, parseLockedDays, serializeLockedDays } from './storage.js';
 import { defaultLiftData } from './lifts.js';
 
 describe('parseLockedDays', () => {
@@ -39,5 +39,26 @@ describe('backup PRs', () => {
 
   it('returns null for older backups without PRs', () => {
     expect(parseBackupPrs(JSON.stringify({ version: 1, lockedDays: [] }))).toBeNull();
+  });
+});
+
+describe('clearAllData', () => {
+  it("removes only GitHealth's keys", () => {
+    const store = new Map([
+      ['githealth:locked-days', '[]'],
+      ['githealth:photos', '[]'],
+      ['other-app', 'keep me'],
+    ]);
+    globalThis.localStorage = {
+      get length() {
+        return store.size;
+      },
+      key: (index) => [...store.keys()][index] ?? null,
+      removeItem: (key) => store.delete(key),
+    };
+
+    expect(clearAllData()).toBe(2);
+    expect([...store.keys()]).toEqual(['other-app']);
+    delete globalThis.localStorage;
   });
 });

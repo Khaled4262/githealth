@@ -2,7 +2,8 @@
  * SettingsMenu — gear icon button that opens the settings panel.
  *
  * Sections: "Add PR" (expands in place), photos for the lion panel, and under
- * "More", backup import and export (days and PRs). PRs can only be changed
+ * "More", backup import and export (days and PRs), privacy and terms, and
+ * hold-to-delete for everything saved on this device. PRs can only be changed
  * here; the PR cube on the dashboard just shows them.
  *
  * Accessibility:
@@ -20,8 +21,22 @@ import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import HoldButton from '../HoldButton/HoldButton.jsx';
 import AddPrSection from './AddPrSection.jsx';
 import PhotosSection from './PhotosSection.jsx';
-import { CheckIcon, ChevronDownIcon, DownloadIcon, SettingsIcon, UploadIcon } from '../Icons/Icons.jsx';
-import { downloadBackup, parseBackupPrs, parseLockedDays } from '../../utils/storage.js';
+import PrivacyNotice from './PrivacyNotice.jsx';
+import {
+  CheckIcon,
+  ChevronDownIcon,
+  DownloadIcon,
+  SettingsIcon,
+  TrashIcon,
+  UploadIcon,
+} from '../Icons/Icons.jsx';
+import {
+  MAX_IMPORT_BYTES,
+  clearAllData,
+  downloadBackup,
+  parseBackupPrs,
+  parseLockedDays,
+} from '../../utils/storage.js';
 import { pluralize } from '../../utils/text.js';
 import './SettingsMenu.css';
 
@@ -70,6 +85,8 @@ export default function SettingsMenu({ lockedDays, onImportDays, lifts, photos }
     if (!file) return;
 
     try {
+      if (file.size > MAX_IMPORT_BYTES)
+        throw new Error('The file is larger than 1 MB, so it is not a GitHealth backup.');
       const text = await file.text();
       const { days, skippedCount } = parseLockedDays(text);
       const prs = parseBackupPrs(text);
@@ -86,6 +103,11 @@ export default function SettingsMenu({ lockedDays, onImportDays, lifts, photos }
     } catch (error) {
       setImportMessage({ text: `Couldn't import that file. ${error.message}`, isError: true });
     }
+  }
+
+  function handleDeleteAll() {
+    clearAllData();
+    window.location.reload(); // start fresh, with every hook reading empty storage
   }
 
   function handleExport() {
@@ -170,6 +192,17 @@ export default function SettingsMenu({ lockedDays, onImportDays, lifts, photos }
                   {statusMessage}
                 </p>
               )}
+
+              <PrivacyNotice />
+
+              <HoldButton className="settings-menu__action hold-button--danger" onConfirm={handleDeleteAll}>
+                <TrashIcon />
+                Hold to delete from this device
+              </HoldButton>
+              <p className="settings-menu__description">
+                Deletes your days, PRs, photos and theme from this browser. Export a backup first if you want
+                to keep them.
+              </p>
             </div>
           </details>
         </div>

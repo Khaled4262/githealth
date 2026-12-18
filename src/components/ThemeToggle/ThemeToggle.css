@@ -1,111 +1,118 @@
 /*
- * Morphing segmented toggle.
+ * Expanding segmented toggle.
  *
- *   idle:   [ ☾ ]            one 44px icon button (the active segment)
- *   open:   [ ☀ | (☾) ]      88px pill, sliding thumb under the active segment
+ *   idle:                 ( ☾ )        44px round button, thumb under the current icon
+ *   expanding / sliding:  ( ☀ | ☾ )    88px pill, one continuous border
+ *   collapsing:           ( ☀ )        back to 44px, showing the new theme
  *
  * The outer box keeps a fixed 44px slot; the pill is anchored to its right
- * edge and grows leftward over the neighbouring button.
+ * edge and grows leftward over the neighbouring button, so nothing moves.
+ * The track holds both segments (sun left, moon right) and is shifted so the
+ * thumb's segment is the one showing while the pill is narrow.
+ *
+ * All state comes from data attributes set by ThemeToggle.jsx:
+ *   data-phase = idle | expanding | sliding | collapsing
+ *   data-thumb = light | dark   (the segment the thumb sits on)
  */
 .theme-toggle {
+  --segment: calc(var(--hit-target) - 3px); /* inner width of one segment (minus the 1.5px borders) */
+  --phase-ms: 200ms;
+
   position: relative;
   width: var(--hit-target);
   height: var(--hit-target);
 }
 
 .theme-toggle__pill {
-  --segment: calc(var(--hit-target) - 3px);
-
   position: absolute;
   top: 0;
   right: 0;
   z-index: 5;
   width: var(--hit-target);
   height: var(--hit-target);
+  padding: 0;
   overflow: hidden;
   border: 1.5px solid var(--color-accent);
-  border-radius: var(--radius-md);
+  border-radius: 999px;
   background: var(--color-surface);
   box-shadow: 0 6px 16px -8px var(--color-accent-glow);
+  cursor: pointer;
   transition:
-    width 320ms var(--ease-out),
-    border-radius 320ms var(--ease-out),
+    width var(--phase-ms) ease-in-out,
     box-shadow 150ms ease;
 }
 
-.theme-toggle__pill:hover,
-.theme-toggle__pill--open {
+.theme-toggle__pill:hover {
   box-shadow:
     0 0 0 4px var(--color-accent-glow),
     0 8px 22px -6px var(--color-accent-glow);
 }
 
-.theme-toggle__pill--open {
+/* Phases 1–2: twice as wide. */
+.theme-toggle__pill[data-phase='expanding'],
+.theme-toggle__pill[data-phase='sliding'] {
   width: calc(var(--segment) * 2 + 3px);
-  border-radius: 999px;
 }
 
-/* Collapsed: shift the track so only the active segment shows. Open: show both. */
 .theme-toggle__track {
-  position: relative;
+  position: absolute;
+  top: 0;
+  right: 0;
   display: flex;
   width: calc(var(--segment) * 2);
   height: 100%;
-  transform: translateX(calc(var(--active) * var(--segment) * -1));
-  transition: transform 320ms var(--ease-out);
+  transition: transform var(--phase-ms) ease-in-out;
 }
 
-.theme-toggle__pill--open .theme-toggle__track {
-  transform: translateX(0);
+/* Narrow pill with the thumb on the sun: shift the track so the sun segment shows. */
+.theme-toggle__pill[data-thumb='light'] .theme-toggle__track {
+  transform: translateX(var(--segment));
 }
 
-/* The sliding thumb ("magic indicator"). */
+/* Wide pill: both segments show. */
+.theme-toggle__pill[data-phase='expanding'] .theme-toggle__track,
+.theme-toggle__pill[data-phase='sliding'] .theme-toggle__track {
+  transform: none;
+}
+
+/* The thumb: a filled accent circle under the active icon. */
 .theme-toggle__thumb {
   position: absolute;
   top: 3px;
   left: 3px;
   width: calc(var(--segment) - 6px);
   height: calc(100% - 6px);
-  border-radius: 999px;
+  border-radius: 50%;
   background: var(--color-accent);
-  opacity: 0;
-  transform: translateX(calc(var(--active) * var(--segment)));
-  transition:
-    transform 300ms var(--ease-bounce),
-    opacity 200ms ease;
+  box-shadow: 0 2px 8px -2px var(--color-accent-glow);
+  transition: transform var(--phase-ms) ease-in-out;
 }
 
-.theme-toggle__pill--open .theme-toggle__thumb {
-  opacity: 1;
+.theme-toggle__pill[data-thumb='dark'] .theme-toggle__thumb {
+  transform: translateX(var(--segment));
 }
 
-.theme-toggle__segment {
+.theme-toggle__icon {
   position: relative;
   display: grid;
   place-items: center;
   flex: 0 0 var(--segment);
   height: 100%;
-  padding: 0;
-  border: 0;
-  background: none;
   color: var(--color-main);
-  cursor: pointer;
-  transition: color 200ms ease;
+  transition: color var(--phase-ms) ease-in-out;
 }
 
-.theme-toggle__segment[aria-checked='true'] {
-  color: var(--color-main);
-}
-
-.theme-toggle__pill--open .theme-toggle__segment[aria-checked='true'] {
+.theme-toggle__pill[data-thumb='light'] .theme-toggle__icon--light,
+.theme-toggle__pill[data-thumb='dark'] .theme-toggle__icon--dark {
   color: var(--color-on-accent);
 }
 
-.theme-toggle__segment:focus-visible {
-  outline: none;
-}
-
-.theme-toggle__pill:has(:focus-visible) {
-  outline: 2px solid var(--color-focus);
-  outline-offset: 2px;
+/* Reduced motion: the switch is instant (handled in JS); make sure nothing animates. */
+@media (prefers-reduced-motion: reduce) {
+  .theme-toggle__pill,
+  .theme-toggle__track,
+  .theme-toggle__thumb,
+  .theme-toggle__icon {
+    transition: none;
+  }
 }

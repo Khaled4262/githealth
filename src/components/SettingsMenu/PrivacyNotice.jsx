@@ -1,0 +1,42 @@
+/**
+ * PrivacyNotice — short privacy and terms text, shown in Settings > More just
+ * above the delete button. Collapsed by default.
+ */
+export default function PrivacyNotice() {
+  return (
+    <details className="privacy-notice">
+      <summary className="privacy-notice__toggle">Privacy &amp; terms</summary>
+      <div className="privacy-notice__body">
+        <h4 className="privacy-notice__heading">Privacy</h4>
+        <ul>
+          <li>
+            Everything you enter (days, PRs, bodyweight, photos) is saved only in this browser, on this
+            device.
+          </li>
+          <li>
+            GitHealth has no account, no server, no analytics and no tracking. It sends nothing over the
+            network.
+          </li>
+          <li>
+            Photos are shrunk and re-saved before storing, which also removes hidden details such as location.
+          </li>
+          <li>The browser extension asks for no permissions and can't read the websites you visit.</li>
+          <li>
+            Data isn&apos;t encrypted. Anyone using this browser profile can see it, and backup files you
+            export are plain text, so keep them somewhere private.
+          </li>
+          <li>Clearing site data, uninstalling the extension or the button below deletes it for good.</li>
+        </ul>
+        <h4 className="privacy-notice__heading">Terms</h4>
+        <ul>
+          <li>GitHealth is provided as is, without any warranty. Use it at your own risk.</li>
+          <li>
+            It is a personal tracker, not medical or training advice. Lift safely and check with a
+            professional.
+          </li>
+          <li>You are responsible for keeping backups of your data.</li>
+        </ul>
+      </div>
+    </details>
+  );
+}

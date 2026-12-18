@@ -15,14 +15,14 @@ export function useLifts() {
 
   const setUnit = useCallback((unit) => setLiftData((data) => ({ ...data, unit })), []);
 
-  /** Saves a new PR for one lift, dated today. */
+  /** Saves a new PR for one lift. `date` is a "YYYY-MM-DD" key; it defaults to today. */
   const saveLift = useCallback(
-    (liftId, { weightKg, bodyweightKg, sets, reps }) =>
+    (liftId, { weightKg, bodyweightKg, sets, reps, date }) =>
       setLiftData((data) => ({
         ...data,
         lifts: {
           ...data.lifts,
-          [liftId]: { weightKg, bodyweightKg, sets, reps, date: toDateKey(new Date()) },
+          [liftId]: { weightKg, bodyweightKg, sets, reps, date: date || toDateKey(new Date()) },
         },
       })),
     [],

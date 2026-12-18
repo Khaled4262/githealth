@@ -1,26 +1,36 @@
 /**
- * PhotosSection — the photos shown in the lion panel, after the lion itself.
- * Add several at once; remove one with its × button.
+ * PhotosSection — the photos shown in the lion panel, after the lion.
+ *
+ * Two steps: "Browse photos" picks images and previews them (not saved yet);
+ * "Add photos" saves the picked ones. Saved photos can be removed with their ×.
  *
  * @param {{ photos: ReturnType<typeof import('../../hooks/usePhotos.js').usePhotos> }} props
  */
-import { useRef, useState } from 'react';
-import { CloseIcon, ImageIcon } from '../Icons/Icons.jsx';
+import { useEffect, useRef, useState } from 'react';
+import { CloseIcon, FolderIcon, ImageIcon } from '../Icons/Icons.jsx';
 import { pluralize } from '../../utils/text.js';
 
 export default function PhotosSection({ photos }) {
   const inputRef = useRef(null);
+  const [picked, setPicked] = useState([]); // [{ file, url }] previews, not saved yet
   const [message, setMessage] = useState(null); // { text, isError } | null
   const [isBusy, setIsBusy] = useState(false);
 
-  async function handleFiles(event) {
-    const files = [...(event.target.files ?? [])];
-    event.target.value = '';
-    if (files.length === 0) return;
+  // Free the preview URLs when they're replaced or the panel closes.
+  useEffect(() => () => picked.forEach(({ url }) => URL.revokeObjectURL(url)), [picked]);
 
+  function handleBrowse(event) {
+    const files = [...(event.target.files ?? [])].filter((file) => file.type.startsWith('image/'));
+    event.target.value = '';
+    setMessage(null);
+    setPicked(files.map((file) => ({ file, url: URL.createObjectURL(file) })));
+  }
+
+  async function handleAdd() {
     setIsBusy(true);
-    const { added, failed } = await photos.addFiles(files);
+    const { added, failed } = await photos.addFiles(picked.map(({ file }) => file));
     setIsBusy(false);
+    setPicked([]);
 
     if (failed === 0) {
       setMessage({ text: `Added ${pluralize(added, 'photo')}.`, isError: false });
@@ -38,7 +48,7 @@ export default function PhotosSection({ photos }) {
       <p className="settings-menu__description">Shown in the lion panel, after the lion.</p>
 
       {photos.photos.length > 0 && (
-        <ul className="photos__grid">
+        <ul className="photos__grid" aria-label="Saved photos">
           {photos.photos.map((photo, index) => (
             <li key={photo.id} className="photos__item">
               <img src={photo.src} alt={`Your photo ${index + 1}`} className="photos__thumb" />
@@ -56,6 +66,16 @@ export default function PhotosSection({ photos }) {
         </ul>
       )}
 
+      {picked.length > 0 && (
+        <ul className="photos__grid photos__grid--picked" aria-label="Picked, not added yet">
+          {picked.map(({ file, url }) => (
+            <li key={url} className="photos__item">
+              <img src={url} alt={file.name} className="photos__thumb" />
+            </li>
+          ))}
+        </ul>
+      )}
+
       <input
         ref={inputRef}
         type="file"
@@ -64,16 +84,24 @@ export default function PhotosSection({ photos }) {
         className="visually-hidden"
         tabIndex={-1}
         aria-hidden="true"
-        onChange={handleFiles}
+        onChange={handleBrowse}
       />
       <button
         type="button"
         className="button settings-menu__action"
-        disabled={isBusy}
         onClick={() => inputRef.current?.click()}
       >
+        <FolderIcon />
+        Browse photos
+      </button>
+      <button
+        type="button"
+        className="button settings-menu__action"
+        disabled={picked.length === 0 || isBusy}
+        onClick={handleAdd}
+      >
         <ImageIcon />
-        {isBusy ? 'Adding…' : 'Add photos'}
+        {isBusy ? 'Adding…' : picked.length > 0 ? `Add ${pluralize(picked.length, 'photo')}` : 'Add photos'}
       </button>
       {message && (
         <p

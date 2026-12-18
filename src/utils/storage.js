@@ -10,6 +10,9 @@ import { DATA_VERSION, STORAGE_KEY } from '../constants.js';
 import { isValidDateKey, toDateKey } from './date.js';
 import { normalizeLiftData } from './lifts.js';
 
+/** Backups are tiny (a few KB per year); anything over this is refused before reading. */
+export const MAX_IMPORT_BYTES = 1024 * 1024;
+
 /** Builds the JSON-friendly object that represents the user's data. */
 export function serializeLockedDays(lockedDays) {
   return {
@@ -77,6 +80,20 @@ export function buildBackup(lockedDays, liftData) {
 export function parseBackupPrs(text) {
   const data = JSON.parse(text);
   return data && typeof data === 'object' && data.prs ? normalizeLiftData(data.prs) : null;
+}
+
+/**
+ * Deletes everything GitHealth saved in this browser: locked-in days, PRs,
+ * photos and the theme choice (every localStorage key starting "githealth:").
+ */
+export function clearAllData() {
+  const keys = [];
+  for (let index = 0; index < localStorage.length; index++) {
+    const key = localStorage.key(index);
+    if (key?.startsWith('githealth:')) keys.push(key);
+  }
+  keys.forEach((key) => localStorage.removeItem(key));
+  return keys.length;
 }
 
 /** Downloads a backup file such as "githealth-backup-2026-09-15.json", PRs included. */

@@ -1,15 +1,21 @@
 /**
- * ThemeToggle — a morphing segmented toggle.
+ * ThemeToggle — an expanding segmented toggle with a sliding indicator.
  *
- * Idle, it is a single icon button showing the current theme. Hovered,
- * focused or tapped, it morphs (shape morph) into a pill with two segments,
- * light and dark, and a sliding thumb under the active one. Picking a segment
- * slides the thumb, then the pill collapses back into the icon button.
+ * Idle: one round icon button; the current theme's icon (sun or moon) sits in
+ * a filled accent circle (the thumb), with an accent outline and underglow.
  *
- * The pill grows to the left over its neighbour, so nothing else moves.
+ * On click, three chained phases (~200ms each, ease-in-out, never overlapping):
+ *   1. expanding  — the button widens into a pill twice its width, one
+ *                   continuous border, both icons side by side (sun | moon)
+ *   2. sliding    — the thumb slides to the other icon; the theme switches
+ *                   when it lands
+ *   3. collapsing — the pill shrinks back to one round button showing the new theme
  *
- * Keyboard: it is a radio group. Tab lands on the active segment (and opens
- * the pill); ←/→ switch themes; Tab away closes it.
+ * A small state machine (idle → expanding → sliding → collapsing → idle)
+ * advances on each CSS transition's end. The look of every phase is pure CSS,
+ * keyed off data attributes: no inline styles, so it works under a strict CSP.
+ * Clicks are ignored while animating. With reduced motion the theme switches
+ * at once, without the morph.
  *
  * @param {{ theme: 'light' | 'dark', onChange: (theme: 'light' | 'dark') => void }} props
  */
@@ -17,82 +23,94 @@ import { useEffect, useRef, useState } from 'react';
 import { MoonIcon, SunIcon } from '../Icons/Icons.jsx';
 import './ThemeToggle.css';
 
-const OPTIONS = [
-  { value: 'light', label: 'Light theme', Icon: SunIcon },
-  { value: 'dark', label: 'Dark theme', Icon: MoonIcon },
-];
+/** Safety net per phase, in case a transitionend never arrives (e.g. tab hidden). */
+const PHASE_TIMEOUT_MS = 450;
 
-const COLLAPSE_AFTER_PICK_MS = 650;
+const otherTheme = (theme) => (theme === 'dark' ? 'light' : 'dark');
+
+const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 export default function ThemeToggle({ theme, onChange }) {
-  const [isOpen, setIsOpen] = useState(false);
-  const rootRef = useRef(null);
-  const collapseTimer = useRef(null);
+  const [phase, setPhase] = useState('idle'); // 'idle' | 'expanding' | 'sliding' | 'collapsing'
+  const [target, setTarget] = useState(null);
+  const phaseRef = useRef(phase);
+  const timerRef = useRef(null);
 
-  useEffect(() => () => clearTimeout(collapseTimer.current), []);
-
-  const activeIndex = OPTIONS.findIndex((option) => option.value === theme);
-
-  function open() {
-    clearTimeout(collapseTimer.current);
-    setIsOpen(true);
+  function goTo(next) {
+    phaseRef.current = next;
+    setPhase(next);
   }
 
-  function pick(value) {
-    if (!isOpen) {
-      open(); // first tap on touch screens just opens the pill
+  // Each phase gets a fallback timer that advances it if its transition doesn't report back.
+  useEffect(() => {
+    clearTimeout(timerRef.current);
+    if (phase !== 'idle') timerRef.current = setTimeout(() => advance(phase), PHASE_TIMEOUT_MS);
+    return () => clearTimeout(timerRef.current);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [phase]);
+
+  function advance(from) {
+    if (phaseRef.current !== from) return; // already moved on (transition end and timer both fired)
+    if (from === 'expanding') {
+      goTo('sliding');
+    } else if (from === 'sliding') {
+      onChange(target); // the thumb has landed: switch now
+      goTo('collapsing');
+    } else {
+      goTo('idle');
+    }
+  }
+
+  function handleClick() {
+    if (phaseRef.current !== 'idle') return; // ignore clicks while animating
+    const next = otherTheme(theme);
+    if (prefersReducedMotion()) {
+      onChange(next);
       return;
     }
-    onChange(value);
-    clearTimeout(collapseTimer.current);
-    collapseTimer.current = setTimeout(() => setIsOpen(false), COLLAPSE_AFTER_PICK_MS);
+    setTarget(next);
+    goTo('expanding');
   }
 
-  function handleKeyDown(event) {
-    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
-    event.preventDefault();
-    const next =
-      OPTIONS[(activeIndex + (event.key === 'ArrowRight' ? 1 : -1) + OPTIONS.length) % OPTIONS.length];
-    onChange(next.value);
-    rootRef.current.querySelector(`[data-value="${next.value}"]`)?.focus();
+  // Transition ends bubble up from the thumb; the pill's own width ends here too.
+  function handleTransitionEnd(event) {
+    const isPill = event.target === event.currentTarget;
+    const isThumb = event.target.classList.contains('theme-toggle__thumb');
+    const current = phaseRef.current;
+    if (isPill && event.propertyName === 'width' && (current === 'expanding' || current === 'collapsing')) {
+      advance(current);
+    } else if (isThumb && event.propertyName === 'transform' && current === 'sliding') {
+      advance('sliding');
+    }
   }
+
+  // Where the thumb sits: on the current theme, or on the target once it starts sliding.
+  const thumbOn = phase === 'sliding' || phase === 'collapsing' ? target : theme;
+  const isDark = theme === 'dark';
 
   return (
     <div className="theme-toggle">
-      <div
-        ref={rootRef}
-        className={`theme-toggle__pill${isOpen ? ' theme-toggle__pill--open' : ''}`}
-        style={{ '--active': activeIndex }}
-        role="radiogroup"
-        aria-label="Theme"
-        onPointerEnter={(event) => event.pointerType === 'mouse' && open()}
-        onPointerLeave={(event) => event.pointerType === 'mouse' && setIsOpen(false)}
-        onFocus={open}
-        onBlur={(event) => {
-          if (!rootRef.current.contains(event.relatedTarget)) setIsOpen(false);
-        }}
-        onKeyDown={handleKeyDown}
+      <button
+        type="button"
+        className="theme-toggle__pill"
+        data-phase={phase}
+        data-thumb={thumbOn}
+        aria-pressed={isDark}
+        aria-label="Dark theme"
+        title={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
+        onClick={handleClick}
+        onTransitionEnd={handleTransitionEnd}
       >
-        <div className="theme-toggle__track">
-          <span className="theme-toggle__thumb" aria-hidden="true" />
-          {OPTIONS.map(({ value, label, Icon }) => (
-            <button
-              key={value}
-              type="button"
-              role="radio"
-              aria-checked={value === theme}
-              aria-label={label}
-              title={label}
-              tabIndex={value === theme ? 0 : -1}
-              data-value={value}
-              className="theme-toggle__segment"
-              onClick={() => pick(value)}
-            >
-              <Icon width={18} height={18} />
-            </button>
-          ))}
-        </div>
-      </div>
+        <span className="theme-toggle__track" aria-hidden="true">
+          <span className="theme-toggle__thumb" />
+          <span className="theme-toggle__icon theme-toggle__icon--light">
+            <SunIcon width={18} height={18} />
+          </span>
+          <span className="theme-toggle__icon theme-toggle__icon--dark">
+            <MoonIcon width={18} height={18} />
+          </span>
+        </span>
+      </button>
     </div>
   );
 }

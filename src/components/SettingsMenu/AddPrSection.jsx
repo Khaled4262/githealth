@@ -3,7 +3,8 @@
  * shrink it in place.
  *
  * Inside: pick the exercise, toggle kg/lb, type the weight and the bodyweight
- * measured for this PR, set sets and reps, then hold "Update PR". The button
+ * measured for this PR, pick the date (today by default), set sets and reps,
+ * then hold "Update PR". The button
  * pulses into a checkmark and back once the PR is saved (dated today).
  * The form starts from the exercise's current PR.
  *
@@ -16,11 +17,20 @@ import SegmentedControl from '../SegmentedControl/SegmentedControl.jsx';
 import UnitToggle from '../UnitToggle/UnitToggle.jsx';
 import WeightField from './WeightField.jsx';
 import { CheckIcon, ChevronDownIcon, TrophyIcon } from '../Icons/Icons.jsx';
+import { toDateKey } from '../../utils/date.js';
 import { LIFT_TYPES } from '../../utils/lifts.js';
+import DateField from './DateField.jsx';
 
 const SAVED_FEEDBACK_MS = 1600;
 
-const draftFrom = ({ weightKg, bodyweightKg, sets, reps }) => ({ weightKg, bodyweightKg, sets, reps });
+// A new entry starts dated today; the other fields start from the exercise's current PR.
+const draftFrom = ({ weightKg, bodyweightKg, sets, reps }) => ({
+  weightKg,
+  bodyweightKg,
+  sets,
+  reps,
+  date: toDateKey(new Date()),
+});
 
 export default function AddPrSection({ lifts }) {
   const { liftData, setUnit, saveLift } = lifts;
@@ -106,6 +116,15 @@ export default function AddPrSection({ lifts }) {
               weightKg={draft.bodyweightKg}
               unit={unit}
               onChange={(bodyweightKg) => update({ bodyweightKg })}
+            />
+          </div>
+
+          <div className="settings-menu__row">
+            <span className="settings-menu__field-label">Date</span>
+            <DateField
+              label={`Date of this ${name.toLowerCase()} PR`}
+              value={draft.date}
+              onChange={(date) => update({ date })}
             />
           </div>
 

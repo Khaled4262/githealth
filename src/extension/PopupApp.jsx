@@ -35,7 +35,7 @@ function openFullTracker() {
     window.close();
   } else {
     // Outside the extension (e.g. previewing with Vite), fall back to a normal link.
-    window.open(TRACKER_PAGE, '_blank');
+    window.open(TRACKER_PAGE, '_blank', 'noopener');
   }
 }
 

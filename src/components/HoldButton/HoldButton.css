@@ -41,3 +41,23 @@
 .hold-button--holding {
   color: var(--color-on-accent);
 }
+
+/* Danger: delete actions use the danger color instead of the accent. */
+.hold-button--danger,
+.button.hold-button--danger:hover {
+  border-color: var(--color-danger);
+  color: var(--color-danger);
+  box-shadow: 0 6px 16px -8px rgba(207, 34, 46, 0.4);
+}
+
+.button.hold-button--danger:hover {
+  box-shadow: 0 0 0 4px rgba(207, 34, 46, 0.2);
+}
+
+.hold-button--danger .hold-button__fill {
+  background: var(--color-danger);
+}
+
+.button.hold-button--danger.hold-button--holding {
+  color: #ffffff;
+}

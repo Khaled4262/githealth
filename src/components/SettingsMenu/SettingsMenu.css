@@ -365,3 +365,109 @@
   background: var(--color-danger);
   color: #ffffff;
 }
+
+/* Picked but not added yet: dashed outline. */
+.photos__grid--picked .photos__thumb {
+  outline: 2px dashed var(--color-accent);
+  outline-offset: 2px;
+}
+
+.button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.button:disabled:hover {
+  background: var(--color-surface);
+  color: var(--color-main);
+}
+
+/* ---- Privacy & terms ---- */
+.privacy-notice {
+  margin: var(--space-3) 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.privacy-notice__toggle {
+  display: flex;
+  align-items: center;
+  min-height: var(--hit-target);
+  padding: 0 var(--space-3);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-main);
+  cursor: pointer;
+}
+
+.privacy-notice__body {
+  max-height: 220px;
+  overflow-y: auto;
+  padding: 0 var(--space-3) var(--space-3);
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--color-text-muted);
+}
+
+.privacy-notice__heading {
+  margin: var(--space-2) 0 var(--space-1);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.privacy-notice__body ul {
+  margin: 0;
+  padding-left: 18px;
+}
+
+/* ---- PR date: words on top, the native date input invisibly over them ---- */
+.date-field {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: var(--hit-target);
+  padding: 0 var(--space-3);
+  border: 1.5px solid var(--color-accent);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: 0 6px 16px -8px var(--color-accent-glow);
+  color: var(--color-main);
+  transition: box-shadow 150ms ease;
+}
+
+.date-field:hover {
+  box-shadow: 0 0 0 4px var(--color-accent-glow);
+}
+
+.date-field:has(.date-field__input:focus-visible) {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.date-field__text {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-text);
+  white-space: nowrap;
+}
+
+.date-field__input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.date-field__input::-webkit-calendar-picker-indicator {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+}

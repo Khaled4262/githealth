@@ -24,65 +24,60 @@
   object-fit: cover;
 }
 
-.lion-card__image--lion {
+.lion-card__face--lion {
   object-position: center 22%; /* the lion's face sits above the photo's middle */
 }
 
-/* ---- Slideshow: images stacked, the active one fades in ---- */
-.lion-card--slideshow {
+/*
+ * ---- Cube turn (up/down) ----
+ * The cube is as deep as the panel is tall, so each face
+ * sits half the panel's height (50cqh) from the cube's centre. Turning the cube ±90° about
+ * the horizontal axis brings the bottom face (next photo) or top face
+ * (previous photo) to the front.
+ */
+.lion-card--cube {
+  container-type: size; /* the panel has a set width and aspect ratio, so this is safe */
+  perspective: 1200px;
+  cursor: pointer;
   touch-action: pan-y;
   user-select: none;
   -webkit-user-select: none;
 }
 
-.lion-card--slideshow .lion-card__image {
+.lion-card__cube {
   position: absolute;
   inset: 0;
-  opacity: 0;
-  transition: opacity 700ms ease;
+  transform-style: preserve-3d;
+  transform: translateZ(-50cqh);
 }
 
-.lion-card--slideshow .lion-card__image--active {
-  opacity: 1;
+.lion-card__cube--turn-up {
+  transform: translateZ(-50cqh) rotateX(90deg);
+  transition: transform 700ms ease-in-out;
 }
 
-.lion-card__dots {
+.lion-card__cube--turn-down {
+  transform: translateZ(-50cqh) rotateX(-90deg);
+  transition: transform 700ms ease-in-out;
+}
+
+.lion-card__face {
   position: absolute;
-  bottom: var(--space-2);
-  left: 50%;
-  display: flex;
-  transform: translateX(-50%);
-  padding: 0 var(--space-2);
-  border-radius: 999px;
-  background: rgba(0, 0, 0, 0.35);
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  backface-visibility: hidden;
 }
 
-/* Small dot, 44px-tall tap area around it. */
-.lion-card__dot {
-  display: grid;
-  place-items: center;
-  width: 32px;
-  height: var(--hit-target);
-  padding: 0;
-  border: 0;
-  background: none;
-  cursor: pointer;
+.lion-card__face--front {
+  transform: translateZ(50cqh);
 }
 
-.lion-card__dot::before {
-  content: '';
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.55);
-  transition: background-color 200ms ease, transform 200ms ease;
+.lion-card__face--bottom {
+  transform: rotateX(-90deg) translateZ(50cqh);
 }
 
-.lion-card__dot:hover::before {
-  background: #ffffff;
-}
-
-.lion-card__dot--active::before {
-  background: var(--color-accent);
-  transform: scale(1.3);
+.lion-card__face--top {
+  transform: rotateX(90deg) translateZ(50cqh);
 }
