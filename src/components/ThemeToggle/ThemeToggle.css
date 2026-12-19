@@ -15,7 +15,11 @@
  *   data-thumb = light | dark   (the segment the thumb sits on)
  */
 .theme-toggle {
-  --segment: calc(var(--hit-target) - 3px); /* inner width of one segment (minus the 1.5px borders) */
+  /* Whole-pixel geometry so the thumb sits dead centre: the outline is an inset
+     shadow (it takes no space), so one segment is exactly one hit target wide. */
+  --segment: var(--hit-target);
+  --thumb-gap: 4px;
+  --outline: inset 0 0 0 1.5px var(--color-accent);
   --phase-ms: 200ms;
 
   position: relative;
@@ -32,10 +36,12 @@
   height: var(--hit-target);
   padding: 0;
   overflow: hidden;
-  border: 1.5px solid var(--color-accent);
+  border: 0;
   border-radius: 999px;
   background: var(--color-surface);
-  box-shadow: 0 6px 16px -8px var(--color-accent-glow);
+  box-shadow:
+    var(--outline),
+    0 6px 16px -8px var(--color-accent-glow);
   cursor: pointer;
   transition:
     width var(--phase-ms) ease-in-out,
@@ -44,6 +50,7 @@
 
 .theme-toggle__pill:hover {
   box-shadow:
+    var(--outline),
     0 0 0 4px var(--color-accent-glow),
     0 8px 22px -6px var(--color-accent-glow);
 }
@@ -51,7 +58,7 @@
 /* Phases 1–2: twice as wide. */
 .theme-toggle__pill[data-phase='expanding'],
 .theme-toggle__pill[data-phase='sliding'] {
-  width: calc(var(--segment) * 2 + 3px);
+  width: calc(var(--segment) * 2);
 }
 
 .theme-toggle__track {
@@ -78,13 +85,13 @@
 /* The thumb: a filled accent circle under the active icon. */
 .theme-toggle__thumb {
   position: absolute;
-  top: 3px;
-  left: 3px;
-  width: calc(var(--segment) - 6px);
-  height: calc(100% - 6px);
+  top: var(--thumb-gap);
+  left: var(--thumb-gap);
+  width: calc(var(--segment) - 2 * var(--thumb-gap));
+  height: calc(var(--segment) - 2 * var(--thumb-gap));
   border-radius: 50%;
   background: var(--color-accent);
-  box-shadow: 0 2px 8px -2px var(--color-accent-glow);
+  box-shadow: 0 0 8px -1px var(--color-accent-glow); /* even glow all round, so it reads as centred */
   transition: transform var(--phase-ms) ease-in-out;
 }
 
@@ -97,7 +104,7 @@
   display: grid;
   place-items: center;
   flex: 0 0 var(--segment);
-  height: 100%;
+  height: var(--segment);
   color: var(--color-main);
   transition: color var(--phase-ms) ease-in-out;
 }

@@ -471,3 +471,9 @@
   height: 100%;
   cursor: pointer;
 }
+
+/* Build version, so you can tell which code is running (web or extension). */
+.settings-menu__version {
+  margin-top: var(--space-3);
+  text-align: center;
+}

@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "GitHealth",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Lock in today and see your streak right from the browser toolbar.",
   "action": {
     "default_title": "GitHealth",
@@ -17,5 +17,8 @@
     "32": "icons/icon-32.png",
     "48": "icons/icon-48.png",
     "128": "icons/icon-128.png"
+  },
+  "content_security_policy": {
+    "extension_pages": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"
   }
 }

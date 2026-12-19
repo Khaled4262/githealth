@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
+import pkg from './package.json' with { type: 'json' };
 
 /**
  * Adds a strict Content Security Policy to the built index.html.
@@ -42,5 +43,6 @@ function contentSecurityPolicy() {
 
 // https://vite.dev/config/
 export default defineConfig({
+  define: { __APP_VERSION__: JSON.stringify(pkg.version) },
   plugins: [react(), contentSecurityPolicy()],
 });

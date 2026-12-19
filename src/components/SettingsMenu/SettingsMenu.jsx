@@ -203,6 +203,7 @@ export default function SettingsMenu({ lockedDays, onImportDays, lifts, photos }
                 Deletes your days, PRs, photos and theme from this browser. Export a backup first if you want
                 to keep them.
               </p>
+              <p className="settings-menu__description settings-menu__version">GitHealth v{__APP_VERSION__}</p>
             </div>
           </details>
         </div>
