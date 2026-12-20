@@ -1,6 +1,7 @@
 /* ---- The hold-to-fill square ---- */
 .lock-square {
   position: relative;
+  z-index: 2; /* above the runner when he runs inside the bar */
   display: grid;
   place-items: center;
   width: 64px;
@@ -36,10 +37,10 @@
   background: var(--color-locked);
   transform: scaleY(0);
   transform-origin: bottom;
-  transition: transform 200ms ease;
+  /* No transition by default: undoing empties the square instantly. */
 }
 
-/* Holding an empty square fills it up; holding a full one drains it. */
+/* Holding an empty square fills it up. */
 .lock-square--holding .lock-square__fill {
   transform: scaleY(1);
   transition: transform var(--hold-ms) linear;
@@ -47,8 +48,4 @@
 
 .lock-square--locked .lock-square__fill {
   transform: scaleY(1);
-}
-
-.lock-square--locked.lock-square--holding .lock-square__fill {
-  transform: scaleY(0);
 }
