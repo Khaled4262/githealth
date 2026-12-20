@@ -2,10 +2,13 @@
  * SettingsMenu — gear icon button that opens the settings panel.
  *
  * Sections: "Add PR" (expands in place), photos for the lion panel, the
- * weather city, where the runner runs, and under "More": the tutorial, backup
+ * weather city, the Drill Sergeant (runner), and under "More": Getting started, backup
  * import and export (days and PRs), privacy and terms, and hold-to-delete for
  * everything saved on this device. PRs can only be changed
  * here; the PR cube on the dashboard just shows them.
+ *
+ * The gear's centre is "magnetic": when the pointer comes within a few pixels
+ * of the button, the small circle leans toward it (see useMagnet).
  *
  * Accessibility:
  *   - The button reports its state with aria-expanded.
@@ -43,6 +46,7 @@ import {
   parseBackupPrs,
   parseLockedDays,
 } from '../../utils/storage.js';
+import { useMagnet } from '../../hooks/useMagnet.js';
 import { pluralize } from '../../utils/text.js';
 import './SettingsMenu.css';
 
@@ -64,6 +68,7 @@ export default function SettingsMenu({
   const [isOpen, setIsOpen] = useState(false);
   const [statusMessage, setStatusMessage] = useState(null);
   const [importMessage, setImportMessage] = useState(null); // { text, isError } | null
+  useMagnet(buttonRef, { disabled: isOpen });
 
   const close = useCallback(({ returnFocus = true } = {}) => {
     setIsOpen(false);
@@ -156,7 +161,11 @@ export default function SettingsMenu({
           <h2 className="settings-menu__title">Settings</h2>
 
           <AddPrSection lifts={lifts} />
-          <PhotosSection photos={photos} />
+          <PhotosSection
+            photos={photos}
+            autoplay={preferences.photoAutoplay}
+            onChangeAutoplay={(photoAutoplay) => onChangePreferences({ photoAutoplay })}
+          />
           <WeatherSection preferences={preferences} onChange={onChangePreferences} />
           <RunnerSection
             position={preferences.runnerPosition}
@@ -177,7 +186,7 @@ export default function SettingsMenu({
                   onShowTutorial();
                 }}
               >
-                Show the tutorial
+                Getting started
               </button>
 
               <h3 className="settings-menu__label settings-menu__label--spaced">Backup</h3>

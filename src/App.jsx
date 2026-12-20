@@ -87,7 +87,7 @@ export default function App() {
     },
     {
       id: 'tutorial',
-      label: 'Show the tutorial',
+      label: 'Getting started',
       run: () => setIsTutorialOpen(true),
     },
     {
@@ -124,6 +124,7 @@ export default function App() {
           widgetStats={widgetStats}
           liftData={lifts.liftData}
           photos={photos.photos}
+          photoAutoplay={preferences.photoAutoplay}
         />
 
         <section className="card" aria-label="Locked-in days, last 12 months">
@@ -134,6 +135,7 @@ export default function App() {
       <CommandPalette isOpen={isPaletteOpen} onClose={() => setIsPaletteOpen(false)} commands={commands} />
       <Tutorial
         isOpen={isTutorialOpen}
+        hasAccepted={preferences.tutorialDone}
         onClose={() => {
           setIsTutorialOpen(false);
           if (!preferences.tutorialDone) updatePreferences({ tutorialDone: true });

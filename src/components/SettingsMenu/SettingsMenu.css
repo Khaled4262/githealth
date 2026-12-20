@@ -11,8 +11,15 @@
   transform: rotate(120deg);
 }
 
+/* The magnetic centre: leans toward a pointer that's very close (useMagnet sets the offsets). */
+.settings-menu__gear .settings-icon__hub {
+  transform: translate(var(--magnet-x, 0), var(--magnet-y, 0));
+  transition: transform 140ms var(--ease-out);
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .settings-menu__gear {
+  .settings-menu__gear,
+  .settings-menu__gear .settings-icon__hub {
     transition: none;
   }
 }
@@ -383,19 +390,6 @@
   color: #ffffff;
 }
 
-/* Picked but not added yet: dashed outline. */
-
-.button:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-  box-shadow: none;
-}
-
-.button:disabled:hover {
-  background: var(--color-surface);
-  color: var(--color-main);
-}
-
 /* ---- Privacy & terms ---- */
 .privacy-notice {
   margin: var(--space-3) 0;
@@ -436,9 +430,12 @@
   padding-left: 18px;
 }
 
-/* ---- PR date: words on top, the native date input invisibly over them ---- */
+/* ---- PR date: a button that opens the calendar popover ---- */
 .date-field {
   position: relative;
+}
+
+.date-field__button {
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
@@ -449,16 +446,13 @@
   background: var(--color-surface);
   box-shadow: 0 6px 16px -8px var(--color-accent-glow);
   color: var(--color-main);
+  cursor: pointer;
   transition: box-shadow 150ms ease;
 }
 
-.date-field:hover {
+.date-field__button:hover,
+.date-field__button[aria-expanded='true'] {
   box-shadow: 0 0 0 4px var(--color-accent-glow);
-}
-
-.date-field:has(.date-field__input:focus-visible) {
-  outline: 2px solid var(--color-focus);
-  outline-offset: 2px;
 }
 
 .date-field__text {
@@ -468,21 +462,156 @@
   white-space: nowrap;
 }
 
-.date-field__input {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  opacity: 0;
-  cursor: pointer;
+/* ---- The calendar popover: same surface, outline and squares as the rest of the app ---- */
+.date-picker {
+  position: fixed; /* floats above the settings panel; DateField sets top/left */
+  z-index: 60;
+  width: 280px;
+  padding: var(--space-3);
+  border: 1.5px solid var(--color-accent);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow:
+    0 0 0 4px var(--color-accent-glow),
+    0 18px 40px -12px rgba(16, 24, 40, 0.35);
+  animation: date-picker-in 160ms var(--ease-out);
 }
 
-.date-field__input::-webkit-calendar-picker-indicator {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
+.date-picker__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+}
+
+.date-picker__month {
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--color-main);
+}
+
+.date-picker__nav {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-main);
   cursor: pointer;
+  transition:
+    border-color 150ms ease,
+    box-shadow 150ms ease;
+}
+
+.date-picker__nav:hover:not(:disabled) {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 3px var(--color-accent-glow);
+}
+
+.date-picker__nav:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.date-picker__nav--previous svg {
+  transform: rotate(90deg);
+}
+
+.date-picker__nav--next svg {
+  transform: rotate(-90deg);
+}
+
+.date-picker__weekdays,
+.date-picker__grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+}
+
+.date-picker__weekdays {
+  margin-bottom: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  text-align: center;
+  color: var(--color-text-muted);
+}
+
+.date-picker__day {
+  aspect-ratio: 1;
+  padding: 0;
+  border: 1.5px solid transparent;
+  border-radius: var(--radius-sm);
+  background: var(--color-cell-empty);
+  color: var(--color-text);
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition:
+    border-color 120ms ease,
+    box-shadow 120ms ease,
+    background-color 120ms ease;
+}
+
+.date-picker__day:hover:not(:disabled) {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 3px var(--color-accent-glow);
+}
+
+.date-picker__day--outside {
+  background: transparent;
+  color: var(--color-text-muted);
+}
+
+.date-picker__day--today {
+  border-color: var(--color-accent);
+}
+
+.date-picker__day--selected {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+.date-picker__day:disabled {
+  background: transparent;
+  color: var(--color-text-muted);
+  opacity: 0.35;
+  cursor: default;
+}
+
+.date-picker__footer {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: var(--space-3);
+}
+
+.date-picker__today {
+  min-height: 36px;
+  padding: 0 var(--space-3);
+  font-size: 13px;
+}
+
+@keyframes date-picker-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+.date-picker--measuring {
+  visibility: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .date-picker {
+    animation: none;
+  }
 }
 
 /* Build version, so you can tell which code is running (web or extension). */

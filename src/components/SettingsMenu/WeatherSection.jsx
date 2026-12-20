@@ -59,7 +59,7 @@ export default function WeatherSection({ preferences, onChange }) {
     onChange({ city });
     setResults(null);
     setQuery('');
-    setStatus({ text: `Weather set to ${city.name}.`, isError: false });
+    setStatus(null);
   }
 
   function removeCity() {
