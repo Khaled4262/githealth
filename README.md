@@ -6,6 +6,7 @@ square and it fills up green. Over time you get a year of green squares, your
 streaks, and your lifting PRs next to them.
 
 Everything stays in your browser. There is no account, no server and no tracking.
+The only optional network use is the weather, for a city you choose.
 
 ![GitHealth dashboard, light theme](docs/screenshots/dashboard-light.png)
 
@@ -16,31 +17,39 @@ Everything stays in your browser. There is no account, no server and no tracking
 - **Hold to lock in.** The bar under the header has one empty square. Hold it
   until it fills and today counts; hold a full square to undo. Enter or Space
   toggles it instantly.
-- **A runner on the bar.** He runs along the top of the bar. Hover over him
-  (or focus him) and he stops to say something motivating.
+- **Date and weather** in the same bar. Pick a city in Settings to see its
+  current temperature and conditions (°C or °F).
+- **A runner on the bar.** He runs along the top of the bar, or inside it
+  (your choice in Settings). Every 90 seconds he says a random line; hover
+  over him (or focus him) to hear one.
 - **Widgets** beside the lion panel:
-  - **Streak:** current and longest streak, with a bar toward your best.
+  - **Streak cube:** your longest streak. Double-click to turn it and see the
+    dates it ran, e.g. Nov 12 → Dec 1.
   - **Last 7 days:** one dot per day.
   - **PR cube:** your bench press PR with its date, sets × reps and how it
     compares with your bodyweight. Double-click to turn it to your deadlift PR.
   - **Consistency:** the share of the last year you were locked in, plus your
     all-time total.
-- **Lion panel slideshow.** The lion, then any photos you add, changing with an
+- **Lion panel slideshow.** The lion, then up to 3 photos you add, changing with an
   up/down cube turn. Click, swipe or use the arrow keys to change them.
-- **Calendar:** the last 12 months as rounded squares with month names. Click a
+- **Calendar:** the last 12 calendar months, each month named once. Click a
   square to toggle that day, or Tab in and use the arrow keys.
-- **Theme toggle:** click it and it widens into a sun | moon pill, the circle
+- **Theme toggle:** click it and it widens to show sun | moon, the thumb
   slides across, the theme switches, and it shrinks back.
+- **First-launch tutorial:** a five-step walkthrough the first time you open
+  the app (replay it from Settings → More or Ctrl K).
 - **Command palette:** **Ctrl K** (⌘ K on a Mac) or the Ctrl K button to lock
   in today, switch theme, switch kg/lb or export a backup.
 - **Settings** (the gear):
   - **Add PR:** pick bench press or deadlift, switch kg/lb, enter the weight,
     your bodyweight, the date, sets and reps, then hold **Update PR**.
-  - **Photos:** **Browse photos** to pick and preview, then **Add photos**.
-  - **More:** import a backup, hold to export one, privacy and terms, and
-    **Hold to delete from this device**.
-- **Browser extension:** a toolbar popup with the last 13 weeks and the lock-in
-  square, plus the full tracker in a tab.
+  - **Photos:** **Add photos** (up to 3).
+  - **Weather:** find your city, pick °C or °F.
+  - **Runner:** on top of the bar or inside it.
+  - **More:** the tutorial, import a backup, hold to export one, privacy and
+    terms, and **Hold to delete from this device**.
+- **Browser extension:** a toolbar popup with the date, weather, the last 13
+  weeks and the lock-in square, plus the full tracker in a tab.
 - **Accessible:** 44px targets, full keyboard control, visible focus and
   reduced-motion support.
 
@@ -116,14 +125,21 @@ keeps running the last build until you rebuild and reload, so repeat steps 1,
 GitHealth is a static app with no backend. A security review (December 2026)
 checked dependencies, untrusted input and page lockdown. What's in place:
 
-- **No network use.** Fonts are bundled, and the web build and extension ship
-  a strict Content Security Policy: only the app's own scripts run (plus the
-  hash of the one inline theme script on the web build), with no plugins, no
-  `<base>` hijacking and no form posts.
+- **Collects nothing about you.** No analytics, IDs or cookies. Fonts are
+  bundled. The only request ever made is the weather, and only once you set a
+  city: the city name goes to Open-Meteo's geocoder, then its coordinates
+  (rounded to ~1 km) to its forecast, without cookies or referrer, at most
+  every 30 minutes.
+- **Strict Content Security Policy** on the web build and the extension: only
+  the app's own scripts run (plus the hash of the one inline theme script on
+  the web build), the only allowed connections are the two Open-Meteo hosts,
+  with no plugins, no `<base>` hijacking and no form posts.
 - **No extension permissions,** so it can't read the sites you visit.
 - **Imported backups are untrusted.** Files over 1 MB are refused; every day
   must be a real date; PRs are rebuilt field by field (numbers checked, counts
-  clamped to 1–99), so unknown or malicious fields are ignored.
+  clamped to 1–99, weights over 1000 kg dropped), so unknown or malicious
+  fields are ignored. Weather and city responses are size-limited and
+  validated the same way.
 - **Photos are re-encoded.** Only images up to 25 MB and 50 megapixels are
   accepted; each is redrawn as a JPEG (max 1200px), which strips
   metadata such as GPS location. Only these JPEGs are shown back.
@@ -147,7 +163,7 @@ githealth/
 ├── vite.extension.config.js    # Extension build (popup + tracker pages)
 ├── docs/screenshots/           # Images used in this README
 ├── assets/logo.jpg             # The original logo photo (input for `npm run icons`)
-├── scripts/generate-icons.mjs  # Crops the photo into a round logo at every size (sharp)
+├── scripts/generate-icons.mjs  # Crops the photo into round icons at every size (sharp)
 └── src/
     ├── main.jsx                # Web entry point
     ├── App.jsx                 # The full tracker: layout + state wiring
@@ -156,7 +172,9 @@ githealth/
     ├── hooks/
     │   ├── useLockedDays.js    # Locked-in days (Set) + saving, importing
     │   ├── useLifts.js         # PRs and the kg/lb unit
-    │   ├── usePhotos.js        # Your photos for the lion panel
+    │   ├── usePhotos.js        # Your photos for the lion panel (max 3)
+    │   ├── usePreferences.js   # Runner spot, weather city, °C/°F, tutorial seen
+    │   ├── useWeather.js       # Current weather, cached 30 min
     │   ├── useHold.js          # Press-and-hold to confirm (with keyboard fallback)
     │   ├── useTheme.js         # Light/dark theme
     │   └── useToday.js         # Today's date, refreshed at midnight
@@ -165,20 +183,26 @@ githealth/
     │   ├── stats.js            # Streaks, counts, consistency
     │   ├── lifts.js            # PR data, kg/lb conversion, validation
     │   ├── photos.js           # Photo shrinking + storage
-    │   ├── storage.js          # localStorage, backups, delete-all
+    │   ├── storage.js          # Locked-in days, backups, delete-all
+    │   ├── localStore.js       # Safe localStorage JSON reads/writes
+    │   ├── preferences.js      # Preferences validation
+    │   ├── weather.js          # Open-Meteo requests, caching, formatting
+    │   ├── random.js           # Unbiased crypto random numbers
     │   ├── range.js, keyboard.js, text.js
     ├── styles/                 # tokens.css (colors, sizes), base.css, fonts.css
     └── components/             # One folder per component: JSX + CSS side by side
-        ├── Header/             # Logo, theme toggle, settings, Ctrl K
+        ├── Header/             # Name, theme toggle, settings, Ctrl K
         ├── ThemeToggle/        # Expanding segmented toggle
-        ├── TodayCard/ LockSquare/ Runner/
+        ├── TodayCard/ TodayInfo/ LockSquare/ Runner/
         ├── Overview/           # Lion panel + the 2×2 widgets
         ├── LionCard/           # Photo slideshow with cube turns
+        ├── Cube/               # Two-faced widget turned by double-click
         ├── Widgets/ LiftCube/ StatTile/ Odometer/
         ├── ContributionGraph/  # The calendar
-        ├── SettingsMenu/       # Panel, Add PR, Photos, privacy, backup
+        ├── SettingsMenu/       # Panel, Add PR, Photos, Weather, Runner, privacy, backup
+        ├── Tutorial/           # First-launch walkthrough
         ├── CommandPalette/ HoldButton/ CountStepper/ UnitToggle/ SegmentedControl/
-        └── Icons/ LogoMark/
+        └── Icons/
 ```
 
 > **Windows note:** Windows treats `Popup.jsx` and `popup.jsx` as the same file.

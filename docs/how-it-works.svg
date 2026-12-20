@@ -23,7 +23,7 @@
 
   <rect width="960" height="600" rx="20" fill="#f3f5f8"/>
   <text x="40" y="52" class="heading">How GitHealth works</text>
-  <text x="40" y="76" class="sub">Everything runs in your browser. Nothing is ever sent anywhere.</text>
+  <text x="40" y="76" class="sub">Everything runs in your browser. Only the weather city you choose is ever sent out.</text>
 
   <!-- You -->
   <rect x="40" y="110" width="180" height="200" rx="16" class="card"/>

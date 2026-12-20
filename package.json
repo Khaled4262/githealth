@@ -1,7 +1,7 @@
 {
   "name": "githealth",
   "private": true,
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "A GitHub-style contribution graph for tracking the days you're locked in health-wise.",
   "type": "module",
   "scripts": {
