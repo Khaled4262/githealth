@@ -138,8 +138,8 @@ select {
   padding: 0;
 }
 
-.button:hover,
-.icon-button:hover,
+.button:hover:not(:disabled),
+.icon-button:hover:not(:disabled),
 .icon-button[aria-expanded='true'] {
   background: var(--color-accent);
   color: var(--color-on-accent);
@@ -148,9 +148,17 @@ select {
     0 8px 22px -6px var(--color-accent-glow);
 }
 
-.button:active,
-.icon-button:active {
+.button:active:not(:disabled),
+.icon-button:active:not(:disabled) {
   transform: translateY(1px);
+}
+
+/* Disabled: dimmed, no glow, not clickable. */
+.button:disabled,
+.icon-button:disabled {
+  opacity: 0.45;
+  box-shadow: none;
+  cursor: not-allowed;
 }
 
 .button--large {
