@@ -26,6 +26,11 @@
   z-index: 1; /* in front of the date and weather as he passes */
 }
 
+/* While he talks, his speech bubble goes in front of the lock-in square too. */
+.runner-track:has(.runner__bubble) {
+  z-index: 3;
+}
+
 .runner {
   --lap: 9s;
 

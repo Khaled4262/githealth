@@ -30,15 +30,13 @@ import { usePhotos } from './hooks/usePhotos.js';
 import { usePreferences } from './hooks/usePreferences.js';
 import { useTheme } from './hooks/useTheme.js';
 import { useToday } from './hooks/useToday.js';
+import { BOAT_CONSISTENCY_PERCENT } from './constants.js';
 import { buildCalendarWeeks, toDateKey } from './utils/date.js';
 import { isPaletteShortcut } from './utils/keyboard.js';
 import { getLastTwelveMonths } from './utils/range.js';
 import { computeWidgetStats, getLongestStreak } from './utils/stats.js';
 import { downloadBackup } from './utils/storage.js';
 import './App.css';
-
-/** Above this share of the last year locked in, the Drill Sergeant carries a boat. */
-const BOAT_CONSISTENCY_PERCENT = 25;
 
 export default function App() {
   const today = useToday();

@@ -28,7 +28,47 @@ body {
   margin-bottom: var(--space-3);
 }
 
+/*
+ * Drill Sergeant in the popup: the same runner at 70% size (CSS zoom, so his
+ * run still spans the bar), with his speech bubble back at full size. On top,
+ * his feet are on the card's top edge (room is made above the card); inside,
+ * he runs along the bottom of the date row, behind the lock square.
+ */
+.popup__card {
+  position: relative;
+}
+
+.popup:has(.runner-track--top) .popup__card {
+  margin-top: 42px;
+}
+
+.popup .runner-track {
+  zoom: 0.7;
+}
+
+.popup .runner-track--top {
+  left: 0;
+  right: 0;
+  bottom: calc(100% - 4px);
+}
+
+.popup .runner-track--inside {
+  left: var(--space-4);
+  right: var(--space-4);
+  top: var(--space-4);
+  bottom: auto;
+  height: calc(52px / 0.7); /* the date row's height */
+}
+
+.popup .runner__bubble {
+  zoom: calc(1 / 0.7);
+  max-width: 150px; /* always fits the popup's width from the middle out */
+}
+
 .popup .lock-square {
+  position: relative;
+  z-index: 2;
+
   flex: none;
   width: 52px;
   height: 52px;

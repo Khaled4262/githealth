@@ -9,6 +9,8 @@
  * @param {Date} props.today
  * @param {ReturnType<typeof import('../../utils/preferences.js').defaultPreferences>} props.preferences
  * @param {boolean} [props.compact]  Shorter date for narrow places like the popup.
+ * @param {() => void} [props.onSetCity]  If given, the no-city hint becomes a button that calls it
+ *   (the popup uses it to open the full tracker's Settings).
  */
 import { useWeather } from '../../hooks/useWeather.js';
 import { toDateKey } from '../../utils/date.js';
@@ -39,7 +41,7 @@ function WeatherIcon({ icon, isDay }) {
   return <Icon width={18} height={18} className="today-info__icon" />;
 }
 
-export default function TodayInfo({ today, preferences, compact = false }) {
+export default function TodayInfo({ today, preferences, compact = false, onSetCity }) {
   const { city, temperatureUnit } = preferences;
   const { reading: weather, failed } = useWeather(city);
   const conditions = weather ? describeWeather(weather.code) : null;
@@ -65,6 +67,10 @@ export default function TodayInfo({ today, preferences, compact = false }) {
             {conditions.label} · {city.name}
           </span>
         </p>
+      ) : !city && onSetCity ? (
+        <button type="button" className="today-info__set-city" onClick={onSetCity}>
+          Set your city for the weather
+        </button>
       ) : (
         <p className="today-info__weather today-info__weather--empty">
           {!city

@@ -44,3 +44,25 @@
 .today-info--compact .today-info__weather {
   font-size: 12px;
 }
+
+/* Popup only: the no-city hint is a small text button that opens Settings. */
+.today-info__set-city {
+  justify-self: start;
+  padding: 2px 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-main);
+  text-decoration: underline;
+  text-decoration-color: var(--color-accent-glow);
+  text-underline-offset: 3px;
+  cursor: pointer;
+  transition: text-decoration-color 150ms ease;
+}
+
+.today-info__set-city:hover,
+.today-info__set-city:focus-visible {
+  text-decoration-color: currentColor;
+}

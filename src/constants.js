@@ -48,3 +48,12 @@ export const PREFERENCES_STORAGE_KEY = 'githealth:preferences';
 
 /** localStorage key holding the last weather reading, so reloads don't refetch it. */
 export const WEATHER_STORAGE_KEY = 'githealth:weather';
+
+/**
+ * Opening the app with this hash (the popup's "Set your city" link does) opens
+ * Settings with the city box focused.
+ */
+export const WEATHER_SETTINGS_HASH = '#weather';
+
+/** Above this share of the last year locked in, the Drill Sergeant carries a boat. */
+export const BOAT_CONSISTENCY_PERCENT = 25;
