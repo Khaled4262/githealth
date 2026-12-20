@@ -38,22 +38,29 @@ The only optional network use is the weather, for a city you choose.
   square to toggle that day, or Tab in and use the arrow keys.
 - **Theme toggle:** click it and it widens to show sun | moon, the thumb
   slides across, the theme switches, and it shrinks back.
-- **Getting started:** a short walkthrough the first time you open the app,
-  ending with the privacy & terms (Continue unlocks once you scroll to the
+- **Getting started:** a guided tour the first time you open the app. Each
+  step lights up the part of the page it explains (including where to delete
+  everything), ending with the privacy & terms (Continue unlocks once you scroll to the
   end). Replay it from Settings → More or Ctrl K.
 - **Command palette:** **Ctrl K** (⌘ K on a Mac) or the Ctrl K button to lock
   in today, switch theme, switch kg/lb or export a backup.
-- **Settings** (the gear):
+- **Settings** (the gear), which stretches and springs back when you scroll
+  past either end:
   - **Add PR:** pick bench press or deadlift, switch kg/lb, enter the weight,
     your bodyweight, the date (from a built-in calendar), sets and reps, then
     hold **Update PR**.
   - **Drill Sergeant:** on top of the bar or inside it.
   - **Photos:** **Add photos** (up to 3), and automatic photo changes on/off.
   - **Weather:** find your city, pick °C or °F.
-  - **More:** Getting started, import a backup, hold to export one, privacy and
-    terms, and **Hold to delete from this device**.
-- **Browser extension:** a toolbar popup with the date, weather, the last 13
-  weeks and the lock-in square, plus the full tracker in a tab.
+  - **More:** Getting started, import a backup, hold to export one,
+    **Privacy & terms** (opens in a box that grows out of the button), and
+    **Hold to delete from this device**.
+- **Browser extension:** a toolbar popup with the date, weather, the Drill
+  Sergeant, the last 13 weeks and the lock-in square, plus the full tracker in
+  a tab. The extension keeps its own data, separate from the web version
+  (browsers give each site its own storage), so set your city in the
+  extension's tracker. "Set your city" in the popup takes you there. Use a
+  backup to move days between them.
 - **Accessible:** 44px targets, full keyboard control, visible focus and
   reduced-motion support.
 
