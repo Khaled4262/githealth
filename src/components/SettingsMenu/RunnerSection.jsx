@@ -1,5 +1,6 @@
 /**
- * RunnerSection — where the runner runs: on the today bar's top edge, or inside the bar.
+ * RunnerSection — "Drill Sergeant": where the runner runs, on the today bar's
+ * top edge or inside the bar.
  *
  * @param {Object} props
  * @param {'top' | 'inside'} props.position
@@ -16,9 +17,9 @@ export default function RunnerSection({ position, onChange }) {
   return (
     <section className="settings-menu__section">
       <div className="settings-menu__row">
-        <h3 className="settings-menu__label">Runner</h3>
+        <h3 className="settings-menu__label">Drill Sergeant</h3>
         <SegmentedControl
-          label="Where the runner runs"
+          label="Where the Drill Sergeant runs"
           options={POSITION_OPTIONS}
           value={position}
           onChange={onChange}

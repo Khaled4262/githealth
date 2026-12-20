@@ -2,7 +2,8 @@
  * The track spans the bar and the runner moves across it (100cqw = track
  * width), turning around at each end. Two placements (Settings → Runner):
  *   top     feet on the bar's top border, running along the edge
- *   inside  inside the bar, in the space between the date and the lock-in square
+ *   inside  inside the bar, over the same distance, passing in front of the
+ *           date and weather (the lock-in square stays on top of him)
  */
 .runner-track {
   height: 72px;
@@ -18,12 +19,11 @@
 }
 
 .runner-track--inside {
-  position: relative;
-  flex: 1;
-  align-self: stretch;
-  height: auto;
-  min-height: 72px;
-  margin-block: calc(var(--space-5) * -1); /* use the bar's full height */
+  position: absolute;
+  left: var(--space-4);
+  right: var(--space-4);
+  bottom: var(--space-2); /* feet just above the bar's bottom edge */
+  z-index: 1; /* in front of the date and weather as he passes */
 }
 
 .runner {
