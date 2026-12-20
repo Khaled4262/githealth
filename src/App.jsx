@@ -37,6 +37,9 @@ import { computeWidgetStats, getLongestStreak } from './utils/stats.js';
 import { downloadBackup } from './utils/storage.js';
 import './App.css';
 
+/** Above this share of the last year locked in, the Drill Sergeant carries a boat. */
+const BOAT_CONSISTENCY_PERCENT = 25;
+
 export default function App() {
   const today = useToday();
   const { theme, setTheme, toggleTheme } = useTheme();
@@ -113,10 +116,13 @@ export default function App() {
         onOpenPalette={() => setIsPaletteOpen(true)}
       />
 
-      <main className={`app__main app__main--runner-${preferences.runnerPosition}`}>
+      <main className="app__main">
         <TodayCard isLocked={isTodayLocked} onToggle={() => toggleDay(todayKey)}>
           <TodayInfo today={today} preferences={preferences} />
-          <Runner position={preferences.runnerPosition} />
+          <Runner
+            position={preferences.runnerPosition}
+            hasBoat={widgetStats.consistency > BOAT_CONSISTENCY_PERCENT}
+          />
         </TodayCard>
 
         <Overview

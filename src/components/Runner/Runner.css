@@ -128,6 +128,24 @@
   stroke-linecap: round;
 }
 
+/* The boat (unlocked above 25% consistency). */
+.runner__boat-hull {
+  fill: #9a6233;
+  stroke: #5e3a1c;
+  stroke-width: 0.8;
+}
+
+.runner__boat-rim {
+  fill: #5e3a1c;
+}
+
+.runner__boat-plank {
+  fill: none;
+  stroke: #c08a52;
+  stroke-width: 0.8;
+  stroke-linecap: round;
+}
+
 .runner__black {
   fill: #111111;
 }

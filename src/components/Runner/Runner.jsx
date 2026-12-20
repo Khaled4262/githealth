@@ -3,40 +3,29 @@
  * back and forth along the today bar, either on its top edge or inside it
  * (Settings → Runner).
  *
- * He speaks a random line every 90 seconds, and whenever you hover or focus him.
+ * He speaks a random line (from ./lines.js) every 90 seconds, and whenever you
+ * hover or focus him.
  * The timer is a single setTimeout that stops while the tab is hidden, so he
  * costs nothing in the background. Lines are picked with an unbiased
  * cryptographic random number (utils/random.js) and never repeat back to back.
  *
  * With reduced motion turned on he stands still at the left end.
  *
- * @param {{ position?: 'top' | 'inside' }} props
+ * Earned look: once you've been locked in on more than 25% of the last year,
+ * he carries a rowing boat over his head.
+ *
+ * @param {{ position?: 'top' | 'inside', hasBoat?: boolean }} props
  */
 import { useEffect, useRef, useState } from 'react';
 import { pickDifferent } from '../../utils/random.js';
+import { RUNNER_LINES } from './lines.js';
 import './Runner.css';
-
-/** Short lines in his spirit. */
-const RUNNER_LINES = [
-  'Stay hard!',
-  "Who's gonna carry the boats?",
-  "Tired? Good. That's where the work starts.",
-  "You're not done when it hurts. You're done when it's done.",
-  'Nobody is coming to save you. Get after it.',
-  "Comfort is the enemy. Do the thing you don't want to do.",
-  'Your mind quits long before your body does.',
-  'Motivation fades. Discipline shows up anyway.',
-  'Callus your mind, one hard day at a time.',
-  'Win the morning. Then win the next one.',
-  "Excuses don't burn calories.",
-  'Be the hardest worker in the room, even when the room is empty.',
-];
 
 /** How often he speaks on his own, and how long each line stays up. */
 const SPEAK_EVERY_MS = 90_000;
 const SPEECH_MS = 6_000;
 
-export default function Runner({ position = 'top' }) {
+export default function Runner({ position = 'top', hasBoat = false }) {
   const trackRef = useRef(null);
   const runnerRef = useRef(null);
   const [speech, setSpeech] = useState(null); // { text, align: 'left' | 'right' } | null
@@ -91,7 +80,7 @@ export default function Runner({ position = 'top' }) {
           onBlur={quiet}
         >
           <span className="runner__facing">
-            <RunnerFigure />
+            <RunnerFigure hasBoat={hasBoat} />
           </span>
         </button>
         {speech && (
@@ -104,8 +93,11 @@ export default function Runner({ position = 'top' }) {
   );
 }
 
-/** The figure, facing right. Limbs swing from the shoulder and hip (see Runner.css). */
-function RunnerFigure() {
+/**
+ * The figure, facing right. Limbs swing from the shoulder and hip (see Runner.css).
+ * With `hasBoat`, both arms go up to hold an upturned boat above his head.
+ */
+function RunnerFigure({ hasBoat }) {
   return (
     <svg
       className="runner__figure"
@@ -116,9 +108,13 @@ function RunnerFigure() {
       focusable="false"
     >
       {/* Back arm and leg, a shade darker for depth */}
-      <g className="runner__limb runner__arm runner__arm--back">
-        <path d="M21 17 L18 25 L23 29" className="runner__skin-dark" />
-      </g>
+      {hasBoat ? (
+        <path d="M20.5 17 L16 9 L13 2" className="runner__skin-dark" />
+      ) : (
+        <g className="runner__limb runner__arm runner__arm--back">
+          <path d="M21 17 L18 25 L23 29" className="runner__skin-dark" />
+        </g>
+      )}
       <g className="runner__limb runner__leg runner__leg--back">
         <path d="M21 34 L19 45 L21 53" className="runner__skin-dark" />
         <rect x="18.5" y="52" width="8" height="3.6" rx="1.6" className="runner__black" />
@@ -143,9 +139,21 @@ function RunnerFigure() {
         <path d="M21 34 L23 45 L21 53" className="runner__skin" />
         <rect x="18.5" y="52" width="8" height="3.6" rx="1.6" className="runner__black" />
       </g>
-      <g className="runner__limb runner__arm runner__arm--front">
-        <path d="M22 17 L25 25 L30 22" className="runner__skin" />
-      </g>
+      {hasBoat ? (
+        <>
+          <path d="M23 17 L28 9 L31 2" className="runner__skin" />
+          {/* Upturned rowing boat, carried overhead: hull on top, gunwale underneath. */}
+          <g className="runner__boat">
+            <path d="M1 2 Q22 -13 43 2 Z" className="runner__boat-hull" />
+            <rect x="0" y="1" width="44" height="2.6" rx="1.3" className="runner__boat-rim" />
+            <path d="M12 -3.5 Q22 -8.5 32 -3.5" className="runner__boat-plank" />
+          </g>
+        </>
+      ) : (
+        <g className="runner__limb runner__arm runner__arm--front">
+          <path d="M22 17 L25 25 L30 22" className="runner__skin" />
+        </g>
+      )}
     </svg>
   );
 }

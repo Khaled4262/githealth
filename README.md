@@ -21,7 +21,8 @@ The only optional network use is the weather, for a city you choose.
   current temperature and conditions (°C or °F).
 - **The Drill Sergeant.** A runner on the bar, running along its top edge or
   inside it (your choice in Settings). Every 90 seconds he says a random line; hover
-  over him (or focus him) to hear one.
+  over him (or focus him) to hear one. Get your consistency above 25% and he
+  carries a boat. His lines live in `src/components/Runner/lines.js`.
 - **Widgets** beside the lion panel:
   - **Streak cube:** your longest streak. Double-click to turn it and see the
     dates it ran, e.g. Nov 12 → Dec 1.
@@ -46,9 +47,9 @@ The only optional network use is the weather, for a city you choose.
   - **Add PR:** pick bench press or deadlift, switch kg/lb, enter the weight,
     your bodyweight, the date (from a built-in calendar), sets and reps, then
     hold **Update PR**.
+  - **Drill Sergeant:** on top of the bar or inside it.
   - **Photos:** **Add photos** (up to 3), and automatic photo changes on/off.
   - **Weather:** find your city, pick °C or °F.
-  - **Drill Sergeant:** on top of the bar or inside it.
   - **More:** Getting started, import a backup, hold to export one, privacy and
     terms, and **Hold to delete from this device**.
 - **Browser extension:** a toolbar popup with the date, weather, the last 13
@@ -202,7 +203,7 @@ githealth/
         ├── Cube/               # Two-faced widget turned by double-click
         ├── Widgets/ LiftCube/ StatTile/ Odometer/
         ├── ContributionGraph/  # The calendar
-        ├── SettingsMenu/       # Panel, Add PR, Photos, Weather, Runner, privacy, backup
+        ├── SettingsMenu/       # Panel, Add PR, Drill Sergeant, Photos, Weather, privacy, backup
         ├── Tutorial/           # First-launch walkthrough
         ├── CommandPalette/ HoldButton/ CountStepper/ UnitToggle/ SegmentedControl/
         └── Icons/
