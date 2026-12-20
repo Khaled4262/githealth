@@ -8,7 +8,8 @@
 
 :root {
   /* ---- Typography (self-hosted via @fontsource, loaded in styles/fonts.css) ---- */
-  --font-sans: 'Inter Variable', 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-sans:
+    'Inter Variable', 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif;
   --font-display: 'Space Grotesk Variable', var(--font-sans);
 
   /* ---- Layout: one content column, one max width for every section ---- */

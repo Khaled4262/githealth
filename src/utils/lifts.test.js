@@ -40,12 +40,21 @@ describe('normalizeLiftData', () => {
       },
     });
     expect(data.unit).toBe('lb');
-    expect(data.lifts.bench).toEqual({ weightKg: 100, bodyweightKg: 80, sets: 1, reps: 99, date: '2026-12-01' });
+    expect(data.lifts.bench).toEqual({
+      weightKg: 100,
+      bodyweightKg: 80,
+      sets: 1,
+      reps: 99,
+      date: '2026-12-01',
+    });
     expect(data.lifts.deadlift).toEqual({ weightKg: null, bodyweightKg: null, sets: 3, reps: 5, date: null });
   });
 
   it('copies an old shared bodyweight onto each PR', () => {
-    const data = normalizeLiftData({ bodyweightKg: 82, lifts: { bench: { weightKg: 100, sets: 1, reps: 1 } } });
+    const data = normalizeLiftData({
+      bodyweightKg: 82,
+      lifts: { bench: { weightKg: 100, sets: 1, reps: 1 } },
+    });
     expect(data.lifts.bench.bodyweightKg).toBe(82);
   });
 });

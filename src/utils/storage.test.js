@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { buildBackup, clearAllData, parseBackupPrs, parseLockedDays, serializeLockedDays } from './storage.js';
+import {
+  buildBackup,
+  clearAllData,
+  parseBackupPrs,
+  parseLockedDays,
+  serializeLockedDays,
+} from './storage.js';
 import { defaultLiftData } from './lifts.js';
 
 describe('parseLockedDays', () => {

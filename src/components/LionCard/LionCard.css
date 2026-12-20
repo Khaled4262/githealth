@@ -7,7 +7,9 @@
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-card);
   line-height: 0; /* no stray gap under the image */
-  transition: border-color 180ms ease, box-shadow 180ms ease;
+  transition:
+    border-color 180ms ease,
+    box-shadow 180ms ease;
 }
 
 .lion-card:hover {

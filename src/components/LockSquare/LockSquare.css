@@ -15,11 +15,15 @@
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
-  transition: box-shadow 150ms ease, transform 120ms var(--ease-out);
+  transition:
+    box-shadow 150ms ease,
+    transform 120ms var(--ease-out);
 }
 
 .lock-square:hover {
-  box-shadow: 0 0 0 4px var(--color-accent-glow), 0 8px 22px -6px var(--color-accent-glow);
+  box-shadow:
+    0 0 0 4px var(--color-accent-glow),
+    0 8px 22px -6px var(--color-accent-glow);
 }
 
 .lock-square:active {
