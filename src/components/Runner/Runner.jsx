@@ -17,7 +17,7 @@ import { pickDifferent } from '../../utils/random.js';
 import './Runner.css';
 
 /** Short lines in his spirit. */
-export const RUNNER_LINES = [
+const RUNNER_LINES = [
   'Stay hard!',
   "Who's gonna carry the boats?",
   "Tired? Good. That's where the work starts.",

@@ -9,7 +9,7 @@ import { addDays, fromDateKey, toDateKey } from './date.js';
  * Counts locked-in days between `start` and `end` (inclusive).
  * Date keys compare correctly as strings, so no Date parsing is needed.
  */
-export function countLockedInRange(lockedDays, start, end) {
+function countLockedInRange(lockedDays, start, end) {
   const startKey = toDateKey(start);
   const endKey = toDateKey(end);
 

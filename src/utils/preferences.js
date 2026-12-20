@@ -13,9 +13,10 @@
  * value falls back to the default instead of breaking the app.
  */
 import { PREFERENCES_STORAGE_KEY } from '../constants.js';
+import { readJson, writeJson } from './localStore.js';
 
-export const RUNNER_POSITIONS = ['top', 'inside'];
-export const TEMPERATURE_UNITS = ['c', 'f'];
+const RUNNER_POSITIONS = ['top', 'inside'];
+const TEMPERATURE_UNITS = ['c', 'f'];
 
 /** Longest city, region or country name we keep (real names are far shorter). */
 const MAX_NAME_LENGTH = 80;
@@ -59,18 +60,7 @@ export function normalizePreferences(value) {
   };
 }
 
-export function loadPreferences() {
-  try {
-    return normalizePreferences(JSON.parse(localStorage.getItem(PREFERENCES_STORAGE_KEY)));
-  } catch {
-    return defaultPreferences();
-  }
-}
+export const loadPreferences = () => normalizePreferences(readJson(PREFERENCES_STORAGE_KEY));
 
-export function savePreferences(preferences) {
-  try {
-    localStorage.setItem(PREFERENCES_STORAGE_KEY, JSON.stringify(preferences));
-  } catch {
-    // Storage full or unavailable: the change still applies for this visit.
-  }
-}
+/** If saving fails (storage full), the change still applies for this visit. */
+export const savePreferences = (preferences) => writeJson(PREFERENCES_STORAGE_KEY, preferences);

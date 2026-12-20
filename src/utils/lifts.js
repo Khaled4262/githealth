@@ -14,9 +14,10 @@
  *          weightKg / bodyweightKg: number | null, date: "YYYY-MM-DD" | null
  */
 import { LIFTS_STORAGE_KEY } from '../constants.js';
+import { readJson, writeJson } from './localStore.js';
 import { isValidDateKey } from './date.js';
 
-export const KG_PER_LB = 0.45359237;
+const KG_PER_LB = 0.45359237;
 
 /** The lifts shown on the PR cube, in face order. */
 export const LIFT_TYPES = [
@@ -24,16 +25,16 @@ export const LIFT_TYPES = [
   { id: 'deadlift', name: 'Deadlift', label: 'Deadlift PR' },
 ];
 
-export const MIN_COUNT = 1;
-export const MAX_COUNT = 99;
+const MIN_COUNT = 1;
+const MAX_COUNT = 99;
 
-export const emptyLift = () => ({ weightKg: null, bodyweightKg: null, sets: 1, reps: 1, date: null });
+const emptyLift = () => ({ weightKg: null, bodyweightKg: null, sets: 1, reps: 1, date: null });
 
 export function defaultLiftData() {
   return { unit: 'kg', lifts: { bench: emptyLift(), deadlift: emptyLift() } };
 }
 
-export const clampCount = (value) =>
+const clampCount = (value) =>
   Number.isFinite(value) ? Math.min(MAX_COUNT, Math.max(MIN_COUNT, Math.round(value))) : MIN_COUNT;
 
 const cleanWeight = (value) => (Number.isFinite(value) && value > 0 ? value : null);
@@ -64,20 +65,12 @@ export function normalizeLiftData(raw) {
 }
 
 export function loadLiftData() {
-  try {
-    const raw = localStorage.getItem(LIFTS_STORAGE_KEY);
-    return normalizeLiftData(raw ? JSON.parse(raw) : null);
-  } catch {
-    return defaultLiftData();
-  }
+  return normalizeLiftData(readJson(LIFTS_STORAGE_KEY));
 }
 
+/** If saving fails (storage full), the values still work for this visit. */
 export function saveLiftData(data) {
-  try {
-    localStorage.setItem(LIFTS_STORAGE_KEY, JSON.stringify(data));
-  } catch {
-    // Storage full or unavailable: the values still work for this visit.
-  }
+  writeJson(LIFTS_STORAGE_KEY, data);
 }
 
 /** Kilograms → number in the chosen unit, rounded to one decimal. Null stays null. */

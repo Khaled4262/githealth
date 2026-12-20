@@ -8,11 +8,12 @@
  * Readings are cached in localStorage and refreshed at most every 30 minutes.
  */
 import { WEATHER_STORAGE_KEY } from '../constants.js';
+import { readJson, removeKey, writeJson } from './localStore.js';
 import { normalizeCity } from './preferences.js';
 
-/** The only hosts the app talks to. Also listed in the Content Security Policies. */
-export const GEOCODING_URL = 'https://geocoding-api.open-meteo.com/v1/search';
-export const FORECAST_URL = 'https://api.open-meteo.com/v1/forecast';
+/** The only hosts the app talks to. Keep in sync with the CSPs (vite.config.js, manifest.json). */
+const GEOCODING_URL = 'https://geocoding-api.open-meteo.com/v1/search';
+const FORECAST_URL = 'https://api.open-meteo.com/v1/forecast';
 
 /** How long a reading stays fresh. */
 export const WEATHER_REFRESH_MS = 30 * 60 * 1000;
@@ -69,46 +70,32 @@ export async function fetchCurrentWeather(city, signal) {
 }
 
 /** Same place for caching purposes (coordinates rounded like the request). */
-export const cityKey = (city) => `${city.latitude.toFixed(2)},${city.longitude.toFixed(2)}`;
+const cityKey = (city) => `${city.latitude.toFixed(2)},${city.longitude.toFixed(2)}`;
 
 /** The cached reading for `city`, or null if there is none or it's for another place. */
 export function loadCachedWeather(city) {
-  try {
-    const cached = JSON.parse(localStorage.getItem(WEATHER_STORAGE_KEY));
-    if (
-      cached?.cityKey === cityKey(city) &&
-      Number.isFinite(cached.fetchedAt) &&
-      Number.isFinite(cached.temperatureC) &&
-      Number.isInteger(cached.code)
-    ) {
-      return {
-        temperatureC: cached.temperatureC,
-        code: cached.code,
-        isDay: cached.isDay !== false,
-        fetchedAt: cached.fetchedAt,
-      };
-    }
-  } catch {
-    // Missing or broken cache: fetch a fresh reading.
+  const cached = readJson(WEATHER_STORAGE_KEY);
+  if (
+    cached?.cityKey !== cityKey(city) ||
+    !Number.isFinite(cached.fetchedAt) ||
+    !Number.isFinite(cached.temperatureC) ||
+    !Number.isInteger(cached.code)
+  ) {
+    return null;
   }
-  return null;
+  return {
+    temperatureC: cached.temperatureC,
+    code: cached.code,
+    isDay: cached.isDay !== false,
+    fetchedAt: cached.fetchedAt,
+  };
 }
 
-export function saveCachedWeather(city, reading) {
-  try {
-    localStorage.setItem(WEATHER_STORAGE_KEY, JSON.stringify({ cityKey: cityKey(city), ...reading }));
-  } catch {
-    // Not critical: we'll just fetch again next time.
-  }
-}
+/** If saving fails, we just fetch again next time. */
+export const saveCachedWeather = (city, reading) =>
+  writeJson(WEATHER_STORAGE_KEY, { cityKey: cityKey(city), ...reading });
 
-export function clearCachedWeather() {
-  try {
-    localStorage.removeItem(WEATHER_STORAGE_KEY);
-  } catch {
-    // Nothing to clear.
-  }
-}
+export const clearCachedWeather = () => removeKey(WEATHER_STORAGE_KEY);
 
 /** Rounded temperature in the chosen unit, e.g. "3°" or "37°". */
 export function formatTemperature(temperatureC, unit) {

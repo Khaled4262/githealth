@@ -53,7 +53,7 @@ export function startOfWeek(date) {
 }
 
 /** Saturday of the week containing `date`. */
-export function endOfWeek(date) {
+function endOfWeek(date) {
   return addDays(date, 6 - date.getDay());
 }
 

@@ -7,6 +7,7 @@
  * Saved shape (localStorage "githealth:photos"): [{ id, src }] where src is a data URL.
  */
 import { PHOTOS_STORAGE_KEY } from '../constants.js';
+import { readJson, writeJson } from './localStore.js';
 
 /** At most this many photos (after the lion) can be saved. */
 export const MAX_PHOTOS = 3;
@@ -15,7 +16,7 @@ const MAX_SIDE = 1200;
 const JPEG_QUALITY = 0.82;
 
 /** Files bigger than this are refused before decoding (protects memory). */
-export const MAX_PHOTO_FILE_BYTES = 25 * 1024 * 1024;
+const MAX_PHOTO_FILE_BYTES = 25 * 1024 * 1024;
 /** Images with more pixels than this are refused (about 50 megapixels). */
 const MAX_PIXELS = 50_000_000;
 
@@ -23,32 +24,21 @@ const MAX_PIXELS = 50_000_000;
 const SAVED_PHOTO_PREFIX = 'data:image/jpeg;base64,';
 
 export function loadPhotos() {
-  try {
-    const list = JSON.parse(localStorage.getItem(PHOTOS_STORAGE_KEY) ?? '[]');
-    return Array.isArray(list)
-      ? list
-          .filter(
-            (photo) =>
-              typeof photo?.id === 'string' &&
-              typeof photo.src === 'string' &&
-              photo.src.startsWith(SAVED_PHOTO_PREFIX),
-          )
-          .slice(0, MAX_PHOTOS)
-      : [];
-  } catch {
-    return [];
-  }
+  const list = readJson(PHOTOS_STORAGE_KEY, []);
+  return Array.isArray(list)
+    ? list
+        .filter(
+          (photo) =>
+            typeof photo?.id === 'string' &&
+            typeof photo.src === 'string' &&
+            photo.src.startsWith(SAVED_PHOTO_PREFIX),
+        )
+        .slice(0, MAX_PHOTOS)
+    : [];
 }
 
 /** Saves the list. Returns false when it doesn't fit (storage full). */
-export function savePhotos(photos) {
-  try {
-    localStorage.setItem(PHOTOS_STORAGE_KEY, JSON.stringify(photos));
-    return true;
-  } catch {
-    return false;
-  }
-}
+export const savePhotos = (photos) => writeJson(PHOTOS_STORAGE_KEY, photos);
 
 /**
  * Reads an image file and returns a smaller JPEG data URL. Re-encoding through
