@@ -4,7 +4,7 @@
  */
 import { useCallback, useEffect, useState } from 'react';
 import { toDateKey } from '../utils/date.js';
-import { loadLiftData, saveLiftData } from '../utils/lifts.js';
+import { loadLiftData, normalizeLiftData, saveLiftData } from '../utils/lifts.js';
 
 export function useLifts() {
   const [liftData, setLiftData] = useState(loadLiftData);
@@ -18,13 +18,16 @@ export function useLifts() {
   /** Saves a new PR for one lift. `date` is a "YYYY-MM-DD" key; it defaults to today. */
   const saveLift = useCallback(
     (liftId, { weightKg, bodyweightKg, sets, reps, date }) =>
-      setLiftData((data) => ({
-        ...data,
-        lifts: {
-          ...data.lifts,
-          [liftId]: { weightKg, bodyweightKg, sets, reps, date: date || toDateKey(new Date()) },
-        },
-      })),
+      setLiftData((data) =>
+        // Normalized like stored data, so out-of-range values never get saved.
+        normalizeLiftData({
+          ...data,
+          lifts: {
+            ...data.lifts,
+            [liftId]: { weightKg, bodyweightKg, sets, reps, date: date || toDateKey(new Date()) },
+          },
+        }),
+      ),
     [],
   );
 

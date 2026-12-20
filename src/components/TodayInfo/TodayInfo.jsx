@@ -41,7 +41,7 @@ function WeatherIcon({ icon, isDay }) {
 
 export default function TodayInfo({ today, preferences, compact = false }) {
   const { city, temperatureUnit } = preferences;
-  const weather = useWeather(city);
+  const { reading: weather, failed } = useWeather(city);
   const conditions = weather ? describeWeather(weather.code) : null;
 
   const date = today.toLocaleDateString(undefined, {
@@ -67,7 +67,11 @@ export default function TodayInfo({ today, preferences, compact = false }) {
         </p>
       ) : (
         <p className="today-info__weather today-info__weather--empty">
-          {city ? 'Getting the weather…' : 'Set your city in Settings for the weather'}
+          {!city
+            ? 'Set your city in Settings for the weather'
+            : failed
+              ? 'Weather unavailable right now'
+              : 'Getting the weather…'}
         </p>
       )}
     </div>

@@ -37,7 +37,10 @@ export function defaultLiftData() {
 const clampCount = (value) =>
   Number.isFinite(value) ? Math.min(MAX_COUNT, Math.max(MIN_COUNT, Math.round(value))) : MIN_COUNT;
 
-const cleanWeight = (value) => (Number.isFinite(value) && value > 0 ? value : null);
+/** Heavier than any human lift or bodyweight: such values are typos or tampering. */
+const MAX_WEIGHT_KG = 1000;
+
+const cleanWeight = (value) => (Number.isFinite(value) && value > 0 && value <= MAX_WEIGHT_KG ? value : null);
 
 /**
  * Turns anything read from storage or a backup into valid lift data, filling

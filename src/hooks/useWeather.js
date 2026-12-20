@@ -13,11 +13,16 @@ import {
   saveCachedWeather,
 } from '../utils/weather.js';
 
-/** @returns {{ temperatureC: number, code: number, isDay: boolean, fetchedAt: number } | null} */
+/**
+ * @returns {{ reading: { temperatureC: number, code: number, isDay: boolean, fetchedAt: number } | null, failed: boolean }}
+ *   `failed` is true when the last attempt failed and there's no reading to show.
+ */
 export function useWeather(city) {
   const [reading, setReading] = useState(() => (city ? loadCachedWeather(city) : null));
+  const [failed, setFailed] = useState(false);
 
   useEffect(() => {
+    setFailed(false);
     if (!city) {
       setReading(null);
       return undefined;
@@ -41,9 +46,11 @@ export function useWeather(city) {
           const fresh = { ...(await fetchCurrentWeather(city, controller.signal)), fetchedAt: Date.now() };
           saveCachedWeather(city, fresh);
           setReading(fresh);
+          setFailed(false);
         } catch (error) {
           if (error.name === 'AbortError') return;
           // Offline or the service is down: keep the last reading (if any) and try later.
+          setFailed(true);
         }
       }
       const wait = age >= WEATHER_REFRESH_MS ? WEATHER_REFRESH_MS : WEATHER_REFRESH_MS - age;
@@ -59,5 +66,5 @@ export function useWeather(city) {
     };
   }, [city]);
 
-  return city ? reading : null;
+  return { reading: city ? reading : null, failed: city ? failed && !reading : false };
 }

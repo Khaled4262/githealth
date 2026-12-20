@@ -65,3 +65,12 @@ describe('bodyweightRatio', () => {
     expect(bodyweightRatio(120, null)).toBeNull();
   });
 });
+
+describe('normalizeLiftData limits', () => {
+  it('drops impossible weights', () => {
+    const data = normalizeLiftData({
+      lifts: { bench: { weightKg: 1e308, bodyweightKg: -5, sets: 1e9, reps: -3 } },
+    });
+    expect(data.lifts.bench).toEqual({ weightKg: null, bodyweightKg: null, sets: 99, reps: 1, date: null });
+  });
+});
