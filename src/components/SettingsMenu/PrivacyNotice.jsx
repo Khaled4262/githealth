@@ -28,9 +28,8 @@ export function PrivacyTerms() {
           are plain text, so keep them somewhere private.
         </li>
         <li>
-          Your data is deleted permanently if you clear this browser&apos;s stored data (cookies and site
-          data) for GitHealth, uninstall the extension, or use &quot;Hold to delete from this device&quot; in
-          Settings. It can&apos;t be recovered without a backup.
+          Your data is deleted permanently if you clear this browser&apos;s stored data. It cannot be
+          recovered without a manual backup. Your data is your responsibility.
         </li>
       </ul>
       <h4 className="privacy-notice__heading">Terms</h4>
