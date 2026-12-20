@@ -1,12 +1,17 @@
 /**
- * PhotosSection — up to 3 of your own photos, shown in the lion panel after the lion.
+ * PhotosSection — up to 3 of your own photos, shown in the photo widget after
+ * the lion, and a switch for whether the widget turns through them by itself.
  *
  * "Add photos" opens the file picker and saves what you pick straight away
  * (only as many as still fit). Saved photos can be removed with their ×.
  *
- * @param {{ photos: ReturnType<typeof import('../../hooks/usePhotos.js').usePhotos> }} props
+ * @param {Object} props
+ * @param {ReturnType<typeof import('../../hooks/usePhotos.js').usePhotos>} props.photos
+ * @param {boolean} props.autoplay
+ * @param {(autoplay: boolean) => void} props.onChangeAutoplay
  */
 import { useRef, useState } from 'react';
+import SegmentedControl from '../SegmentedControl/SegmentedControl.jsx';
 import { CloseIcon, ImageIcon } from '../Icons/Icons.jsx';
 import { MAX_PHOTOS } from '../../utils/photos.js';
 import { pluralize } from '../../utils/text.js';
@@ -19,7 +24,12 @@ function describeResult({ added, failed, overLimit }) {
   return { text: parts.join(' '), isError: failed > 0 || overLimit > 0 };
 }
 
-export default function PhotosSection({ photos }) {
+const AUTOPLAY_OPTIONS = [
+  { value: 'on', label: 'On' },
+  { value: 'off', label: 'Off' },
+];
+
+export default function PhotosSection({ photos, autoplay, onChangeAutoplay }) {
   const inputRef = useRef(null);
   const [message, setMessage] = useState(null); // { text, isError } | null
   const [isBusy, setIsBusy] = useState(false);
@@ -45,7 +55,6 @@ export default function PhotosSection({ photos }) {
           {count} of {MAX_PHOTOS}
         </span>
       </div>
-      <p className="settings-menu__description">Shown in the lion panel, after the lion.</p>
 
       {count > 0 && (
         <ul className="photos__grid" aria-label="Saved photos">
@@ -88,6 +97,15 @@ export default function PhotosSection({ photos }) {
         <ImageIcon />
         {isBusy ? 'Adding…' : isFull ? `Photo limit reached (${MAX_PHOTOS})` : 'Add photos'}
       </button>
+      <div className="settings-menu__row">
+        <span className="settings-menu__field-label">Change photos automatically</span>
+        <SegmentedControl
+          label="Change photos automatically"
+          options={AUTOPLAY_OPTIONS}
+          value={autoplay ? 'on' : 'off'}
+          onChange={(value) => onChangeAutoplay(value === 'on')}
+        />
+      </div>
       {message && (
         <p
           className={`settings-menu__status${message.isError ? ' settings-menu__status--error' : ''}`}

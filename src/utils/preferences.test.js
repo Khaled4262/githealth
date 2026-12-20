@@ -21,6 +21,7 @@ describe('normalizePreferences', () => {
       runnerPosition: 'inside',
       temperatureUnit: 'f',
       city: null,
+      photoAutoplay: true,
       tutorialDone: true,
     });
   });

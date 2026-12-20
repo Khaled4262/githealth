@@ -6,6 +6,7 @@
  *     runnerPosition: 'top' | 'inside',   // runner on the bar's top edge, or inside the bar
  *     temperatureUnit: 'c' | 'f',
  *     city: { name, region, country, latitude, longitude } | null,   // for the weather
+ *     photoAutoplay: boolean,             // photo widget turns to the next photo by itself
  *     tutorialDone: boolean,
  *   }
  *
@@ -22,7 +23,13 @@ const TEMPERATURE_UNITS = ['c', 'f'];
 const MAX_NAME_LENGTH = 80;
 
 export function defaultPreferences() {
-  return { runnerPosition: 'top', temperatureUnit: 'c', city: null, tutorialDone: false };
+  return {
+    runnerPosition: 'top',
+    temperatureUnit: 'c',
+    city: null,
+    photoAutoplay: true,
+    tutorialDone: false,
+  };
 }
 
 const cleanName = (value) =>
@@ -56,6 +63,7 @@ export function normalizePreferences(value) {
       ? value.temperatureUnit
       : defaults.temperatureUnit,
     city: normalizeCity(value.city),
+    photoAutoplay: value.photoAutoplay !== false,
     tutorialDone: value.tutorialDone === true,
   };
 }

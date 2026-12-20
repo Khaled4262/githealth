@@ -1,18 +1,29 @@
+/*
+ * The widget is a square. Each face is a full card (border, rounded corners,
+ * clipped photo), so when the cube turns the card itself moves in 3D.
+ */
 .lion-card {
   position: relative;
   margin: 0;
   aspect-ratio: 1; /* square, whatever the column width is */
+  line-height: 0; /* no stray gap under the image */
+}
+
+.lion-card__face {
+  position: absolute;
+  inset: 0;
   overflow: hidden; /* clips the photo to the rounded corners */
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
+  background: var(--color-surface);
   box-shadow: var(--shadow-card);
-  line-height: 0; /* no stray gap under the image */
+  backface-visibility: hidden;
   transition:
     border-color 180ms ease,
     box-shadow 180ms ease;
 }
 
-.lion-card:hover {
+.lion-card:hover .lion-card__face--front {
   border-color: var(--color-accent);
   box-shadow:
     0 0 0 3px var(--color-accent-glow),
@@ -26,19 +37,18 @@
   object-fit: cover;
 }
 
-.lion-card__face--lion {
+.lion-card__image--lion {
   object-position: center 22%; /* the lion's face sits above the photo's middle */
 }
 
 /*
- * ---- Cube turn (up/down) ----
- * The cube is as deep as the panel is tall, so each face
- * sits half the panel's height (50cqh) from the cube's centre. Turning the cube ±90° about
- * the horizontal axis brings the bottom face (next photo) or top face
- * (previous photo) to the front.
+ * ---- Cube turn, always top to bottom ----
+ * The cube is as deep as the widget is tall, so each face sits half the
+ * widget's height (50cqh) from the cube's centre. Turning the cube -90° about
+ * the horizontal axis rolls the top face (the next photo) down to the front.
  */
 .lion-card--cube {
-  container-type: size; /* the panel has a set width and aspect ratio, so this is safe */
+  container-type: size; /* the widget has a set width and aspect ratio, so this is safe */
   perspective: 1200px;
   cursor: pointer;
   touch-action: pan-y;
@@ -53,33 +63,15 @@
   transform: translateZ(-50cqh);
 }
 
-.lion-card__cube--turn-up {
-  transform: translateZ(-50cqh) rotateX(90deg);
-  transition: transform 700ms ease-in-out;
-}
-
-.lion-card__cube--turn-down {
+.lion-card__cube--turning {
   transform: translateZ(-50cqh) rotateX(-90deg);
   transition: transform 700ms ease-in-out;
 }
 
-.lion-card__face {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  backface-visibility: hidden;
-}
-
-.lion-card__face--front {
+.lion-card--cube .lion-card__face--front {
   transform: translateZ(50cqh);
 }
 
-.lion-card__face--bottom {
-  transform: rotateX(-90deg) translateZ(50cqh);
-}
-
-.lion-card__face--top {
+.lion-card--cube .lion-card__face--top {
   transform: rotateX(90deg) translateZ(50cqh);
 }
