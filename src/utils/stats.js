@@ -21,57 +21,32 @@ export function countLockedInRange(lockedDays, start, end) {
 }
 
 /**
- * Length of the streak that is still "alive".
- * If today isn't locked in yet, the streak ending yesterday still counts —
- * you have until the end of today to keep it going.
+ * The longest run of consecutive locked-in days ever recorded, with its first
+ * and last day. If two runs are equally long, the more recent one wins.
+ *
+ * @param {Set<string>} lockedDays
+ * @returns {{ length: number, start: string | null, end: string | null }}  Date keys, or null with no data.
  */
-export function getCurrentStreak(lockedDays, today) {
-  let cursor = lockedDays.has(toDateKey(today)) ? today : addDays(today, -1);
-
-  let streak = 0;
-  while (lockedDays.has(toDateKey(cursor))) {
-    streak++;
-    cursor = addDays(cursor, -1);
-  }
-  return streak;
-}
-
-/** Longest run of consecutive locked-in days ever recorded. */
 export function getLongestStreak(lockedDays) {
   const sortedKeys = [...lockedDays].sort();
 
-  let longest = 0;
-  let current = 0;
+  let best = { length: 0, start: null, end: null };
+  let runStart = null;
+  let runLength = 0;
   let previousKey = null;
 
   for (const key of sortedKeys) {
-    const isNextDay =
-      previousKey !== null && toDateKey(addDays(fromDateKey(previousKey), 1)) === key;
-
-    current = isNextDay ? current + 1 : 1;
-    longest = Math.max(longest, current);
+    const isNextDay = previousKey !== null && toDateKey(addDays(fromDateKey(previousKey), 1)) === key;
+    if (isNextDay) {
+      runLength++;
+    } else {
+      runStart = key;
+      runLength = 1;
+    }
+    if (runLength >= best.length) best = { length: runLength, start: runStart, end: key };
     previousKey = key;
   }
-  return longest;
-}
-
-/**
- * All numbers shown in the stats row, computed in one place.
- *
- * @param {Set<string>} lockedDays
- * @param {{ start: Date, end: Date }} range  The range selected in the graph.
- * @param {Date} today
- */
-export function computeStats(lockedDays, range, today) {
-  // Only count days that have already happened.
-  const hasStarted = range.start <= today;
-  const countedEnd = range.end < today ? range.end : today;
-
-  return {
-    lockedInRange: hasStarted ? countLockedInRange(lockedDays, range.start, countedEnd) : 0,
-    currentStreak: getCurrentStreak(lockedDays, today),
-    longestStreak: getLongestStreak(lockedDays),
-  };
+  return best;
 }
 
 /**

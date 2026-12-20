@@ -16,11 +16,10 @@
  * @param {import('../../utils/date.js').CalendarDay[][]} props.weeks
  * @param {Set<string>} props.lockedDays
  * @param {(dateKey: string) => void} props.onToggleDay
- * @param {boolean} [props.showHint=true]      Usage hint under the graph.
- * @param {boolean} [props.showWeekdays=true]  Mon/Wed/Fri labels on the left.
+ * @param {boolean} [props.showWeekdays=false]  Mon/Wed/Fri labels on the left.
  *   Each square always keeps its date for screen readers and the tooltip.
  */
-import { useCallback, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import DayCell from './DayCell.jsx';
 import { WEEKDAY_LABELS } from '../../constants.js';
 import { addDays, formatLongDate, fromDateKey, getMonthLabels, toDateKey } from '../../utils/date.js';
@@ -31,8 +30,7 @@ const ARROW_KEY_DAY_OFFSETS = { ArrowUp: -1, ArrowDown: 1, ArrowLeft: -7, ArrowR
 
 const isSelectable = (day) => day.isInRange && !day.isFuture;
 
-export default function ContributionGraph({ weeks, lockedDays, onToggleDay, showHint = true, showWeekdays = true }) {
-  const hintId = useId();
+export default function ContributionGraph({ weeks, lockedDays, onToggleDay, showWeekdays = false }) {
   const scrollRef = useRef(null);
   const gridRef = useRef(null);
 
@@ -118,8 +116,7 @@ export default function ContributionGraph({ weeks, lockedDays, onToggleDay, show
             ref={gridRef}
             className="graph__grid"
             role="group"
-            aria-label="Locked-in days calendar"
-            aria-describedby={showHint ? hintId : undefined}
+            aria-label="Locked-in days calendar. Arrow keys move between days; Enter or Space toggles one."
             onKeyDown={handleKeyDown}
           >
             {days.map((day) => (
@@ -137,12 +134,6 @@ export default function ContributionGraph({ weeks, lockedDays, onToggleDay, show
           </div>
         </div>
       </div>
-
-      {showHint && (
-        <p id={hintId} className="graph__hint">
-          Click a square to toggle a day. Arrow keys move between days.
-        </p>
-      )}
 
       {tooltip && (
         <div className="graph-tooltip" role="tooltip" style={{ left: tooltip.x, top: tooltip.y }}>

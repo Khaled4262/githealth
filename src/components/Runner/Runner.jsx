@@ -1,45 +1,90 @@
 /**
  * Runner — a little bald, shirtless runner in black shorts and shoes who runs
- * back and forth along the top edge of the bar he's placed in. Hover him (or
- * focus him with the keyboard) and he stops and says one of his lines.
+ * back and forth along the today bar, either on its top edge or inside it
+ * (Settings → Runner).
+ *
+ * He speaks a random line every 90 seconds, and whenever you hover or focus him.
+ * The timer is a single setTimeout that stops while the tab is hidden, so he
+ * costs nothing in the background. Lines are picked with an unbiased
+ * cryptographic random number (utils/random.js) and never repeat back to back.
  *
  * With reduced motion turned on he stands still at the left end.
+ *
+ * @param {{ position?: 'top' | 'inside' }} props
  */
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { pickDifferent } from '../../utils/random.js';
 import './Runner.css';
 
-const QUOTES = [
-  "Who's gonna carry the boats? And the logs?!",
-  'Pain unlocks a secret doorway in the mind, one that leads to both peak performance, and beautiful silence.',
-  "When your mind tells you to quit, you're usually only at about 40% of your real capacity.",
+/** Short lines in his spirit. */
+export const RUNNER_LINES = [
+  'Stay hard!',
+  "Who's gonna carry the boats?",
+  "Tired? Good. That's where the work starts.",
+  "You're not done when it hurts. You're done when it's done.",
+  'Nobody is coming to save you. Get after it.',
+  "Comfort is the enemy. Do the thing you don't want to do.",
+  'Your mind quits long before your body does.',
+  'Motivation fades. Discipline shows up anyway.',
+  'Callus your mind, one hard day at a time.',
+  'Win the morning. Then win the next one.',
+  "Excuses don't burn calories.",
+  'Be the hardest worker in the room, even when the room is empty.',
 ];
 
-function pickQuote(previous) {
-  const options = QUOTES.filter((quote) => quote !== previous);
-  return options[Math.floor(Math.random() * options.length)];
-}
+/** How often he speaks on his own, and how long each line stays up. */
+const SPEAK_EVERY_MS = 90_000;
+const SPEECH_MS = 6_000;
 
-export default function Runner() {
+export default function Runner({ position = 'top' }) {
   const trackRef = useRef(null);
+  const runnerRef = useRef(null);
   const [speech, setSpeech] = useState(null); // { text, align: 'left' | 'right' } | null
 
-  function speak(event) {
+  /** Shows a new line, opening the bubble toward the middle of the bar so it never runs off the edge. */
+  function speak() {
     const track = trackRef.current.getBoundingClientRect();
-    const runner = event.currentTarget.getBoundingClientRect();
-    // Open the bubble toward the middle of the bar so it never runs off the edge.
+    const runner = runnerRef.current.getBoundingClientRect();
     const align = runner.left - track.left > track.width / 2 ? 'right' : 'left';
-    setSpeech((current) => ({ text: pickQuote(current?.text), align }));
+    setSpeech((current) => ({ text: pickDifferent(RUNNER_LINES, current?.text), align }));
   }
 
   const quiet = () => setSpeech(null);
 
+  // Every 90 s: a line for 6 s. Paused (no timers at all) while the tab is hidden.
+  useEffect(() => {
+    let timer = null;
+    const schedule = (delay, action) => {
+      clearTimeout(timer);
+      timer = setTimeout(action, delay);
+    };
+    const speakThenRest = () => {
+      speak();
+      schedule(SPEECH_MS, () => {
+        quiet();
+        schedule(SPEAK_EVERY_MS - SPEECH_MS, speakThenRest);
+      });
+    };
+    const handleVisibility = () => {
+      if (document.hidden) clearTimeout(timer);
+      else schedule(SPEAK_EVERY_MS, speakThenRest);
+    };
+
+    handleVisibility();
+    document.addEventListener('visibilitychange', handleVisibility);
+    return () => {
+      clearTimeout(timer);
+      document.removeEventListener('visibilitychange', handleVisibility);
+    };
+  }, []);
+
   return (
-    <div className="runner-track" ref={trackRef}>
-      <div className={`runner${speech ? ' runner--paused' : ''}`}>
+    <div className={`runner-track runner-track--${position}`} ref={trackRef}>
+      <div ref={runnerRef} className={`runner${speech ? ' runner--paused' : ''}`}>
         <button
           type="button"
           className="runner__hit"
-          aria-label="Runner. Shows a motivational quote."
+          aria-label="Runner. Shows a motivational line."
           onPointerEnter={speak}
           onPointerLeave={quiet}
           onFocus={speak}
@@ -62,7 +107,14 @@ export default function Runner() {
 /** The figure, facing right. Limbs swing from the shoulder and hip (see Runner.css). */
 function RunnerFigure() {
   return (
-    <svg className="runner__figure" viewBox="0 0 40 60" width="48" height="72" aria-hidden="true" focusable="false">
+    <svg
+      className="runner__figure"
+      viewBox="0 0 40 60"
+      width="48"
+      height="72"
+      aria-hidden="true"
+      focusable="false"
+    >
       {/* Back arm and leg, a shade darker for depth */}
       <g className="runner__limb runner__arm runner__arm--back">
         <path d="M21 17 L18 25 L23 29" className="runner__skin-dark" />

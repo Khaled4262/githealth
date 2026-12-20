@@ -43,7 +43,7 @@
   }
 
   .overview .stat-tile,
-  .overview .lift-cube {
+  .overview .cube {
     min-height: 168px;
   }
 }
@@ -62,7 +62,7 @@
     min-height: 0;
   }
 
-  .overview .lift-cube {
+  .overview .cube {
     min-height: 168px;
   }
 }

@@ -7,12 +7,13 @@
  * @param {React.ReactNode} [props.aside] Small element shown at the label's right (e.g. an icon).
  * @param {string} [props.className]
  * @param {React.ReactNode} props.children
+ *   Any other props (e.g. aria-hidden) go on the outer element.
  */
 import './StatTile.css';
 
-export default function StatTile({ label, aside, className = '', children }) {
+export default function StatTile({ label, aside, className = '', children, ...rest }) {
   return (
-    <section className={`card stat-tile ${className}`.trim()} aria-label={label}>
+    <section className={`card stat-tile ${className}`.trim()} aria-label={label} {...rest}>
       <div className="stat-tile__top">
         <h2 className="stat-tile__label">{label}</h2>
         {aside}

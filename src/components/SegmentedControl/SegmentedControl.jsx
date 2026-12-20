@@ -13,7 +13,10 @@ import './SegmentedControl.css';
 
 export default function SegmentedControl({ label, options, value, onChange }) {
   const rootRef = useRef(null);
-  const activeIndex = Math.max(0, options.findIndex((option) => option.value === value));
+  const activeIndex = Math.max(
+    0,
+    options.findIndex((option) => option.value === value),
+  );
 
   function handleKeyDown(event) {
     if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;

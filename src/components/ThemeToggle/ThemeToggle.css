@@ -1,9 +1,9 @@
 /*
  * Expanding segmented toggle.
  *
- *   idle:                 ( ☾ )        44px round button, thumb under the current icon
- *   expanding / sliding:  ( ☀ | ☾ )    88px pill, one continuous border
- *   collapsing:           ( ☀ )        back to 44px, showing the new theme
+ *   idle:                 [ ☾ ]        44px square button, thumb under the current icon
+ *   expanding / sliding:  [ ☀ | ☾ ]    88px wide, one continuous border
+ *   collapsing:           [ ☀ ]        back to 44px, showing the new theme
  *
  * The outer box keeps a fixed 44px slot; the pill is anchored to its right
  * edge and grows leftward over the neighbouring button, so nothing moves.
@@ -37,7 +37,7 @@
   padding: 0;
   overflow: hidden;
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--radius-md);
   background: var(--color-surface);
   box-shadow:
     var(--outline),
@@ -89,7 +89,7 @@
   left: var(--thumb-gap);
   width: calc(var(--segment) - 2 * var(--thumb-gap));
   height: calc(var(--segment) - 2 * var(--thumb-gap));
-  border-radius: 50%;
+  border-radius: var(--radius-sm);
   background: var(--color-accent);
   box-shadow: 0 0 8px -1px var(--color-accent-glow); /* even glow all round, so it reads as centred */
   transition: transform var(--phase-ms) ease-in-out;

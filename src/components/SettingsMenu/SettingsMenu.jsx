@@ -1,9 +1,10 @@
 /**
  * SettingsMenu — gear icon button that opens the settings panel.
  *
- * Sections: "Add PR" (expands in place), photos for the lion panel, and under
- * "More", backup import and export (days and PRs), privacy and terms, and
- * hold-to-delete for everything saved on this device. PRs can only be changed
+ * Sections: "Add PR" (expands in place), photos for the lion panel, the
+ * weather city, where the runner runs, and under "More": the tutorial, backup
+ * import and export (days and PRs), privacy and terms, and hold-to-delete for
+ * everything saved on this device. PRs can only be changed
  * here; the PR cube on the dashboard just shows them.
  *
  * Accessibility:
@@ -16,12 +17,17 @@
  * @param {(dateKeys: string[]) => void} props.onImportDays  Merges days from a backup file.
  * @param {ReturnType<typeof import('../../hooks/useLifts.js').useLifts>} props.lifts
  * @param {ReturnType<typeof import('../../hooks/usePhotos.js').usePhotos>} props.photos
+ * @param {ReturnType<typeof import('../../utils/preferences.js').defaultPreferences>} props.preferences
+ * @param {(changes: object) => void} props.onChangePreferences
+ * @param {() => void} props.onShowTutorial
  */
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import HoldButton from '../HoldButton/HoldButton.jsx';
 import AddPrSection from './AddPrSection.jsx';
 import PhotosSection from './PhotosSection.jsx';
 import PrivacyNotice from './PrivacyNotice.jsx';
+import RunnerSection from './RunnerSection.jsx';
+import WeatherSection from './WeatherSection.jsx';
 import {
   CheckIcon,
   ChevronDownIcon,
@@ -40,7 +46,15 @@ import {
 import { pluralize } from '../../utils/text.js';
 import './SettingsMenu.css';
 
-export default function SettingsMenu({ lockedDays, onImportDays, lifts, photos }) {
+export default function SettingsMenu({
+  lockedDays,
+  onImportDays,
+  lifts,
+  photos,
+  preferences,
+  onChangePreferences,
+  onShowTutorial,
+}) {
   const panelId = useId();
   const containerRef = useRef(null);
   const buttonRef = useRef(null);
@@ -127,7 +141,7 @@ export default function SettingsMenu({ lockedDays, onImportDays, lifts, photos }
         aria-controls={panelId}
         onClick={() => (isOpen ? close() : setIsOpen(true))}
       >
-        <SettingsIcon width={18} height={18} />
+        <SettingsIcon width={18} height={18} className="settings-menu__gear" />
       </button>
 
       {isOpen && (
@@ -143,6 +157,11 @@ export default function SettingsMenu({ lockedDays, onImportDays, lifts, photos }
 
           <AddPrSection lifts={lifts} />
           <PhotosSection photos={photos} />
+          <WeatherSection preferences={preferences} onChange={onChangePreferences} />
+          <RunnerSection
+            position={preferences.runnerPosition}
+            onChange={(runnerPosition) => onChangePreferences({ runnerPosition })}
+          />
 
           <details className="settings-menu__more">
             <summary className="settings-menu__more-toggle">
@@ -150,7 +169,18 @@ export default function SettingsMenu({ lockedDays, onImportDays, lifts, photos }
               <ChevronDownIcon className="settings-menu__more-icon" />
             </summary>
             <div className="settings-menu__more-body">
-              <h3 className="settings-menu__label">Backup</h3>
+              <button
+                type="button"
+                className="button settings-menu__action settings-menu__action--first"
+                onClick={() => {
+                  close({ returnFocus: false });
+                  onShowTutorial();
+                }}
+              >
+                Show the tutorial
+              </button>
+
+              <h3 className="settings-menu__label settings-menu__label--spaced">Backup</h3>
               <p className="settings-menu__description">
                 Import or download your locked-in days and PRs as a JSON file. Your data stays in this
                 browser.
@@ -200,10 +230,12 @@ export default function SettingsMenu({ lockedDays, onImportDays, lifts, photos }
                 Hold to delete from this device
               </HoldButton>
               <p className="settings-menu__description">
-                Deletes your days, PRs, photos and theme from this browser. Export a backup first if you want
-                to keep them.
+                Deletes your days, PRs, photos and settings from this browser. Export a backup first if you
+                want to keep them.
               </p>
-              <p className="settings-menu__description settings-menu__version">GitHealth v{__APP_VERSION__}</p>
+              <p className="settings-menu__description settings-menu__version">
+                GitHealth v{__APP_VERSION__}
+              </p>
             </div>
           </details>
         </div>

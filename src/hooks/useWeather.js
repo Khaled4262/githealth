@@ -1,0 +1,63 @@
+/**
+ * useWeather — the current weather for the chosen city (or null when no city is set).
+ *
+ * Light on resources: one request per 30 minutes at most, served from the
+ * cache across reloads and between the popup and the tracker. No timers run
+ * while the tab is hidden; it catches up when the tab is shown again.
+ */
+import { useEffect, useState } from 'react';
+import {
+  WEATHER_REFRESH_MS,
+  fetchCurrentWeather,
+  loadCachedWeather,
+  saveCachedWeather,
+} from '../utils/weather.js';
+
+/** @returns {{ temperatureC: number, code: number, isDay: boolean, fetchedAt: number } | null} */
+export function useWeather(city) {
+  const [reading, setReading] = useState(() => (city ? loadCachedWeather(city) : null));
+
+  useEffect(() => {
+    if (!city) {
+      setReading(null);
+      return undefined;
+    }
+
+    let controller = null;
+    let timer = null;
+
+    async function refresh() {
+      clearTimeout(timer);
+      if (document.hidden) return; // resumes on visibilitychange
+
+      const cached = loadCachedWeather(city);
+      const age = cached ? Date.now() - cached.fetchedAt : Infinity;
+      if (cached) setReading(cached);
+
+      if (age >= WEATHER_REFRESH_MS) {
+        controller?.abort();
+        controller = new AbortController();
+        try {
+          const fresh = { ...(await fetchCurrentWeather(city, controller.signal)), fetchedAt: Date.now() };
+          saveCachedWeather(city, fresh);
+          setReading(fresh);
+        } catch (error) {
+          if (error.name === 'AbortError') return;
+          // Offline or the service is down: keep the last reading (if any) and try later.
+        }
+      }
+      const wait = age >= WEATHER_REFRESH_MS ? WEATHER_REFRESH_MS : WEATHER_REFRESH_MS - age;
+      timer = setTimeout(refresh, wait);
+    }
+
+    refresh();
+    document.addEventListener('visibilitychange', refresh);
+    return () => {
+      controller?.abort();
+      clearTimeout(timer);
+      document.removeEventListener('visibilitychange', refresh);
+    };
+  }, [city]);
+
+  return city ? reading : null;
+}

@@ -11,38 +11,98 @@ body {
   padding: var(--space-4);
 }
 
-/*
- * Rounder, softer look for the extension.
- * (Chrome draws the popup window's outer frame; everything inside is ours to shape.)
- */
 .popup {
-  --cell-radius: 5px; /* extra-bubbly squares */
+  --cell-radius: 5px;
 }
 
 .popup .card {
   padding: var(--space-4);
-  border-radius: 22px;
+  border-radius: var(--radius-lg);
 }
 
-.popup .button {
-  border-radius: 999px; /* pill shape */
-}
-
-.popup .icon-button {
-  border-radius: 50%;
-}
-
-.popup__open-tracker {
-  width: 100%;
-}
-
-.popup__graph-header {
+.popup__today {
   display: flex;
-  justify-content: flex-end;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
   margin-bottom: var(--space-3);
 }
 
 .popup .lock-square {
+  flex: none;
   width: 52px;
   height: 52px;
+}
+
+/*
+ * "Open full tracker": the same outline as every button, as a two-line card.
+ * On hover an accent fill sweeps in from the left and the text turns to the
+ * on-accent color; the title nudges right as if heading off to the tracker.
+ */
+.tracker-button {
+  display: grid;
+  gap: 2px;
+  width: 100%;
+  min-height: 56px;
+  padding: var(--space-2) var(--space-4);
+  border: 1.5px solid var(--color-accent);
+  border-radius: var(--radius-md);
+  background: linear-gradient(var(--color-accent), var(--color-accent)) left / 0% 100% no-repeat
+    var(--color-surface);
+  box-shadow: 0 6px 16px -8px var(--color-accent-glow);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-size 300ms var(--ease-out),
+    box-shadow 150ms ease;
+}
+
+.tracker-button__title {
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--color-main);
+  transition:
+    color 200ms ease,
+    transform 300ms var(--ease-out);
+}
+
+.tracker-button__detail {
+  font-size: 12px;
+  color: var(--color-text-muted);
+  transition: color 200ms ease;
+}
+
+.tracker-button:hover,
+.tracker-button:focus-visible {
+  box-shadow:
+    0 0 0 4px var(--color-accent-glow),
+    0 8px 22px -6px var(--color-accent-glow);
+}
+
+.tracker-button:hover,
+.tracker-button:focus-visible {
+  background-size: 100% 100%;
+}
+
+.tracker-button:hover .tracker-button__title,
+.tracker-button:focus-visible .tracker-button__title {
+  color: var(--color-on-accent);
+  transform: translateX(4px);
+}
+
+.tracker-button:hover .tracker-button__detail,
+.tracker-button:focus-visible .tracker-button__detail {
+  color: var(--color-on-accent);
+}
+
+.tracker-button:active {
+  transform: translateY(1px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tracker-button,
+  .tracker-button__title {
+    transition: none;
+  }
 }

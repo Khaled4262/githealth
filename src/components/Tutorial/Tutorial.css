@@ -1,0 +1,116 @@
+.tutorial {
+  width: min(440px, calc(100vw - 2 * var(--space-4)));
+  margin: 14vh auto auto;
+  padding: var(--space-6);
+  border: 1.5px solid var(--color-accent);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow:
+    0 0 0 4px var(--color-accent-glow),
+    0 24px 60px rgba(16, 24, 40, 0.28);
+}
+
+.tutorial[open] {
+  animation: tutorial-in 200ms var(--ease-out);
+}
+
+.tutorial::backdrop {
+  background: rgba(13, 17, 23, 0.45);
+  backdrop-filter: blur(2px);
+}
+
+.tutorial__count {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.tutorial__title {
+  margin-top: var(--space-2);
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--color-main);
+}
+
+.tutorial__text {
+  min-height: 4.5em; /* steps don't change the dialog's height */
+  margin-top: var(--space-2);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+/* Progress as short square-ended dashes, filled up to the current step. */
+.tutorial__progress {
+  display: flex;
+  gap: var(--space-1);
+  margin: var(--space-5) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tutorial__dash {
+  flex: 1;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--color-cell-empty);
+  transition: background-color 200ms ease;
+}
+
+.tutorial__dash--done {
+  background: var(--color-accent);
+}
+
+.tutorial__actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-top: var(--space-5);
+}
+
+.tutorial__nav {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.tutorial__next {
+  min-width: 96px;
+}
+
+.tutorial__skip {
+  min-height: var(--hit-target);
+  padding: 0 var(--space-2);
+  border: 0;
+  background: none;
+  color: var(--color-text-muted);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tutorial__skip:hover {
+  color: var(--color-main);
+  text-decoration: underline;
+}
+
+@keyframes tutorial-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tutorial[open] {
+    animation: none;
+  }
+
+  .tutorial__dash {
+    transition: none;
+  }
+}

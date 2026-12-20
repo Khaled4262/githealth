@@ -1,0 +1,55 @@
+/*
+ * A real cube: the front face and the right-hand face are both placed half the
+ * widget's width away from the centre (50cqw), so turning the body -90° brings
+ * the side face to the front.
+ */
+.cube {
+  position: relative;
+  container-type: inline-size;
+  min-height: 100%;
+  perspective: 900px;
+  cursor: default;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.cube__body {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transform: translateZ(-50cqw) rotateY(0deg);
+  transition: transform 700ms var(--ease-bounce);
+}
+
+.cube__body--face-1 {
+  transform: translateZ(-50cqw) rotateY(-90deg);
+}
+
+.cube__face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+}
+
+.cube__face--0 {
+  transform: rotateY(0deg) translateZ(50cqw);
+}
+
+.cube__face--1 {
+  transform: rotateY(90deg) translateZ(50cqw);
+}
+
+/* Keyboard path: a "turn" button that appears only when it has focus. */
+.cube__turn {
+  position: absolute;
+  top: var(--space-2);
+  right: var(--space-2);
+  z-index: 1;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.cube__turn:focus-visible {
+  opacity: 1;
+  pointer-events: auto;
+}

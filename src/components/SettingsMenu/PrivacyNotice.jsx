@@ -14,13 +14,17 @@ export default function PrivacyNotice() {
             device.
           </li>
           <li>
-            GitHealth has no account, no server, no analytics and no tracking. It sends nothing over the
-            network.
+            GitHealth has no account, no server, no analytics and no tracking. It collects nothing about you.
+          </li>
+          <li>
+            The one exception is weather, and only if you set a city: the city name (to find it) and its
+            coordinates (for the forecast) go to Open-Meteo, a free weather service. No location access,
+            cookies or IDs are sent. Remove the city to stop it.
           </li>
           <li>
             Photos are shrunk and re-saved before storing, which also removes hidden details such as location.
           </li>
-          <li>The browser extension asks for no permissions and can't read the websites you visit.</li>
+          <li>The browser extension asks for no permissions and can&apos;t read the websites you visit.</li>
           <li>
             Data isn&apos;t encrypted. Anyone using this browser profile can see it, and backup files you
             export are plain text, so keep them somewhere private.

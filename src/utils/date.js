@@ -75,6 +75,19 @@ export function formatLongDate(date) {
 }
 
 /**
+ * Short date such as "Dec 13", or "Dec 13, 2026" with `withYear`.
+ * @param {Date | string} date  A Date or a date key.
+ */
+export function formatShortDate(date, { withYear = false } = {}) {
+  const value = typeof date === 'string' ? fromDateKey(date) : date;
+  return value.toLocaleDateString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    ...(withYear && { year: 'numeric' }),
+  });
+}
+
+/**
  * @typedef {Object} CalendarDay
  * @property {string}  key        Date key ("YYYY-MM-DD").
  * @property {Date}    date       The day at local midnight.

@@ -2,6 +2,21 @@
   position: relative;
 }
 
+/* The gear turns a third of a revolution as the panel opens, and back as it closes. */
+.settings-menu__gear {
+  transition: transform 450ms var(--ease-out);
+}
+
+[aria-expanded='true'] > .settings-menu__gear {
+  transform: rotate(120deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .settings-menu__gear {
+    transition: none;
+  }
+}
+
 /* Popover panel anchored under the gear button, aligned to its right edge. */
 .settings-menu__panel {
   position: absolute;
@@ -232,7 +247,9 @@
   font-size: 14px;
   font-weight: 700;
   cursor: pointer;
-  transition: box-shadow 150ms ease, background-color 150ms ease;
+  transition:
+    box-shadow 150ms ease,
+    background-color 150ms ease;
 }
 
 .add-pr__toggle:hover {
@@ -348,13 +365,13 @@
   height: 24px;
   padding: 0;
   border: 1.5px solid var(--color-danger);
-  border-radius: 50%;
+  border-radius: var(--radius-sm);
   background: var(--color-surface);
   color: var(--color-danger);
   cursor: pointer;
 }
 
-/* Bigger invisible tap area than the visible circle. */
+/* Bigger invisible tap area than the visible square. */
 .photos__remove::after {
   content: '';
   position: absolute;
@@ -367,10 +384,6 @@
 }
 
 /* Picked but not added yet: dashed outline. */
-.photos__grid--picked .photos__thumb {
-  outline: 2px dashed var(--color-accent);
-  outline-offset: 2px;
-}
 
 .button:disabled {
   opacity: 0.45;
@@ -476,4 +489,124 @@
 .settings-menu__version {
   margin-top: var(--space-3);
   text-align: center;
+}
+
+/* ---- Weather ---- */
+.weather-settings__current {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-3);
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--radius-md);
+  color: var(--color-main);
+}
+
+.weather-settings__city {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.weather-settings__remove {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  cursor: pointer;
+  transition:
+    border-color 150ms ease,
+    color 150ms ease,
+    box-shadow 150ms ease;
+}
+
+.weather-settings__remove:hover {
+  border-color: var(--color-danger);
+  color: var(--color-danger);
+}
+
+.weather-settings__search {
+  display: flex;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+
+.weather-settings__input {
+  flex: 1;
+  min-width: 0;
+  min-height: var(--hit-target);
+  padding: 0 var(--space-3);
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: 14px;
+  transition:
+    border-color 150ms ease,
+    box-shadow 150ms ease;
+}
+
+.weather-settings__input:hover,
+.weather-settings__input:focus-visible {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 4px var(--color-accent-glow);
+  outline: none;
+}
+
+.weather-settings__results {
+  display: grid;
+  gap: var(--space-1);
+  margin-top: var(--space-2);
+  padding: 0;
+  list-style: none;
+}
+
+.weather-settings__result {
+  width: 100%;
+  min-height: var(--hit-target);
+  padding: 0 var(--space-3);
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 150ms ease,
+    box-shadow 150ms ease;
+}
+
+.weather-settings__result:hover {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 4px var(--color-accent-glow);
+}
+
+.weather-settings__search + .weather-settings__results + .settings-menu__status,
+.settings-menu__section .settings-menu__row {
+  margin-top: var(--space-3);
+}
+
+.settings-menu__section > .settings-menu__row:first-child {
+  margin-top: 0;
+}
+
+.settings-menu__action--first {
+  margin-top: 0;
+}
+
+.settings-menu__label--spaced {
+  margin-top: var(--space-4);
 }

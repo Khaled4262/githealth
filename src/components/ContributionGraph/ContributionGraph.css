@@ -74,13 +74,6 @@
   gap: var(--cell-gap);
 }
 
-/* ---- Usage hint ---- */
-.graph__hint {
-  margin-top: var(--space-4);
-  font-size: 12px;
-  color: var(--color-text-muted);
-}
-
 /* ============================================================
  * Day squares
  * ============================================================ */

@@ -19,6 +19,11 @@
   margin-top: 88px; /* room for the runner on top of the today bar */
 }
 
+/* Runner inside the bar (Settings → Runner): no room needed above it. */
+.app__main--runner-inside {
+  margin-top: var(--space-6);
+}
+
 .app__main > * {
   min-width: 0;
 }

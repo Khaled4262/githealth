@@ -1,12 +1,15 @@
 /**
  * The user's photos shown in the lion panel's slideshow.
  *
- * Photos are shrunk (longest side ≤ 1200px, JPEG) before saving so a handful
+ * Up to 3 photos. They're shrunk (longest side ≤ 1200px, JPEG) before saving so they
  * fit in localStorage, which is shared by the web app and the extension.
  *
  * Saved shape (localStorage "githealth:photos"): [{ id, src }] where src is a data URL.
  */
 import { PHOTOS_STORAGE_KEY } from '../constants.js';
+
+/** At most this many photos (after the lion) can be saved. */
+export const MAX_PHOTOS = 3;
 
 const MAX_SIDE = 1200;
 const JPEG_QUALITY = 0.82;
@@ -23,12 +26,14 @@ export function loadPhotos() {
   try {
     const list = JSON.parse(localStorage.getItem(PHOTOS_STORAGE_KEY) ?? '[]');
     return Array.isArray(list)
-      ? list.filter(
-          (photo) =>
-            typeof photo?.id === 'string' &&
-            typeof photo.src === 'string' &&
-            photo.src.startsWith(SAVED_PHOTO_PREFIX),
-        )
+      ? list
+          .filter(
+            (photo) =>
+              typeof photo?.id === 'string' &&
+              typeof photo.src === 'string' &&
+              photo.src.startsWith(SAVED_PHOTO_PREFIX),
+          )
+          .slice(0, MAX_PHOTOS)
       : [];
   } catch {
     return [];

@@ -12,13 +12,20 @@ export const THEME_STORAGE_KEY = 'githealth:theme';
 /** Bump this if the saved/exported data shape ever changes. */
 export const DATA_VERSION = 1;
 
-/** Range id for the rolling "last 12 months" view (other ids are years, e.g. "2026"). */
-export const RANGE_LAST_YEAR = 'last-year';
-
 /** Short month names used for the labels above the graph. */
 export const MONTH_LABELS = [
-  'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-  'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+  'Jan',
+  'Feb',
+  'Mar',
+  'Apr',
+  'May',
+  'Jun',
+  'Jul',
+  'Aug',
+  'Sep',
+  'Oct',
+  'Nov',
+  'Dec',
 ];
 
 /**
@@ -35,3 +42,9 @@ export const LIFTS_STORAGE_KEY = 'githealth:lifts';
 
 /** localStorage key holding the user's own photos for the lion panel. */
 export const PHOTOS_STORAGE_KEY = 'githealth:photos';
+
+/** localStorage key holding app preferences (runner placement, weather city, tutorial). */
+export const PREFERENCES_STORAGE_KEY = 'githealth:preferences';
+
+/** localStorage key holding the last weather reading, so reloads don't refetch it. */
+export const WEATHER_STORAGE_KEY = 'githealth:weather';

@@ -2,56 +2,88 @@
  * The dashboard widgets that sit beside the lion. Each is a StatTile with its
  * own content; all numbers come from props (see utils/stats.js).
  */
+import Cube from '../Cube/Cube.jsx';
 import Odometer from '../Odometer/Odometer.jsx';
 import StatTile from '../StatTile/StatTile.jsx';
 import { FlameIcon } from '../Icons/Icons.jsx';
-import { formatLongDate } from '../../utils/date.js';
+import { formatLongDate, formatShortDate } from '../../utils/date.js';
 import { pluralize } from '../../utils/text.js';
 import './Widgets.css';
 
-const percent = (part, whole) => (whole > 0 ? Math.min(100, Math.round((part / whole) * 100)) : 0);
-
-function getStreakHint(current, longest) {
-  if (longest === 0) return 'Lock in today to start one.';
-  if (current >= longest) return 'You are at your personal best.';
-  return `${pluralize(longest - current + 1, 'more day')} sets a new best.`;
+/** Date range of a streak, with the year only when it isn't this year (or spans two years). */
+function formatStreakRange(start, end) {
+  const thisYear = String(new Date().getFullYear());
+  const showYear = start.slice(0, 4) !== end.slice(0, 4) || end.slice(0, 4) !== thisYear;
+  return {
+    from: formatShortDate(start, { withYear: showYear }),
+    to: formatShortDate(end, { withYear: showYear }),
+  };
 }
 
-/** Current and longest streak together, with a bar showing how close you are to your best. */
-export function StreakWidget({ currentStreak, longestStreak }) {
-  const flameClass = `streak-widget__flame${currentStreak > 0 ? ' streak-widget__flame--active' : ''}`;
-
+/** Front face: the longest streak number. */
+function StreakFace({ length, className, ...rest }) {
+  const flameClass = `streak-widget__flame${length > 0 ? ' streak-widget__flame--active' : ''}`;
   return (
-    <StatTile label="Streak" aside={<FlameIcon width={18} height={18} className={flameClass} />}>
-      <div className="streak-widget__row">
-        <div>
-          <p className="stat-tile__value">
-            <Odometer value={currentStreak} />
-            <span className="stat-tile__unit">{currentStreak === 1 ? 'day' : 'days'}</span>
-          </p>
-          <p className="stat-tile__hint">current</p>
-        </div>
-        <div className="streak-widget__best">
-          <p className="streak-widget__best-value">
-            <Odometer value={longestStreak} />
-          </p>
-          <p className="stat-tile__hint">longest</p>
-        </div>
-      </div>
-      <div
-        className="stat-tile__bar"
-        role="progressbar"
-        aria-label="Current streak compared with your longest"
-        aria-valuemin={0}
-        aria-valuemax={Math.max(longestStreak, 1)}
-        aria-valuenow={currentStreak}
-      >
-        <div className="stat-tile__bar-fill" style={{ width: `${percent(currentStreak, longestStreak)}%` }} />
-      </div>
-      <p className="stat-tile__hint">
-        {getStreakHint(currentStreak, longestStreak)}
+    <StatTile
+      label="Longest streak"
+      aside={<FlameIcon width={18} height={18} className={flameClass} />}
+      className={className}
+      {...rest}
+    >
+      <p className="stat-tile__value streak-widget__value">
+        <Odometer value={length} />
+        <span className="stat-tile__unit">{length === 1 ? 'day' : 'days'}</span>
       </p>
     </StatTile>
+  );
+}
+
+/** Side face: when the longest streak started and ended, on a small timeline. */
+function StreakDatesFace({ length, start, end, className, ...rest }) {
+  if (length === 0) {
+    return (
+      <StatTile label="Streak dates" className={className} {...rest}>
+        <p className="stat-tile__hint">Lock in today to start one.</p>
+      </StatTile>
+    );
+  }
+  const { from, to } = formatStreakRange(start, end);
+  return (
+    <StatTile label="Streak dates" className={className} {...rest}>
+      <p className="streak-widget__range">
+        {length === 1 ? (
+          from
+        ) : (
+          <>
+            {from} <span aria-label="to">→</span> {to}
+          </>
+        )}
+      </p>
+      <div className="streak-widget__timeline" aria-hidden="true">
+        <span className="streak-widget__marker" />
+        <span className="streak-widget__line" />
+        <span className="streak-widget__marker" />
+      </div>
+      <p className="stat-tile__hint">{pluralize(length, 'day')} in a row</p>
+    </StatTile>
+  );
+}
+
+/**
+ * The longest streak, as a cube: the number on the front; double-click (or
+ * double-tap) to turn it side to side to the dates it ran.
+ *
+ * @param {{ streak: ReturnType<typeof import('../../utils/stats.js').getLongestStreak> }} props
+ */
+export function StreakWidget({ streak }) {
+  return (
+    <Cube
+      labels={['Longest streak', 'Streak dates']}
+      faces={[
+        <StreakFace key="number" length={streak.length} />,
+        <StreakDatesFace key="dates" {...streak} />,
+      ]}
+    />
   );
 }
 

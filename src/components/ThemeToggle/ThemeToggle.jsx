@@ -1,15 +1,15 @@
 /**
  * ThemeToggle — an expanding segmented toggle with a sliding indicator.
  *
- * Idle: one round icon button; the current theme's icon (sun or moon) sits in
- * a filled accent circle (the thumb), with an accent outline and underglow.
+ * Idle: one square icon button; the current theme's icon (sun or moon) sits in
+ * a filled accent square (the thumb), with an accent outline and underglow.
  *
  * On click, three chained phases (~200ms each, ease-in-out, never overlapping):
- *   1. expanding  — the button widens into a pill twice its width, one
+ *   1. expanding  — the button widens to twice its width, one
  *                   continuous border, both icons side by side (sun | moon)
  *   2. sliding    — the thumb slides to the other icon; the theme switches
  *                   when it lands
- *   3. collapsing — the pill shrinks back to one round button showing the new theme
+ *   3. collapsing — the pill shrinks back to one square button showing the new theme
  *
  * A small state machine (idle → expanding → sliding → collapsing → idle)
  * advances on each CSS transition's end. The look of every phase is pure CSS,

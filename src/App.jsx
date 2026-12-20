@@ -3,7 +3,7 @@
  *
  * Data flow (one direction, top → down):
  *
- *   useToday / useTheme / useLockedDays / useLifts / usePhotos  ← state lives in hooks
+ *   useToday / useTheme / useLockedDays / useLifts / usePhotos / usePreferences  ← state lives in hooks
  *              │
  *              ▼
  *   App derives: range → weeks, stats                ← pure functions in utils/
@@ -19,19 +19,21 @@ import { useEffect, useMemo, useState } from 'react';
 import Header from './components/Header/Header.jsx';
 import CommandPalette from './components/CommandPalette/CommandPalette.jsx';
 import TodayCard from './components/TodayCard/TodayCard.jsx';
+import TodayInfo from './components/TodayInfo/TodayInfo.jsx';
 import Runner from './components/Runner/Runner.jsx';
+import Tutorial from './components/Tutorial/Tutorial.jsx';
 import Overview from './components/Overview/Overview.jsx';
 import ContributionGraph from './components/ContributionGraph/ContributionGraph.jsx';
 import { useLifts } from './hooks/useLifts.js';
 import { useLockedDays } from './hooks/useLockedDays.js';
 import { usePhotos } from './hooks/usePhotos.js';
+import { usePreferences } from './hooks/usePreferences.js';
 import { useTheme } from './hooks/useTheme.js';
 import { useToday } from './hooks/useToday.js';
-import { RANGE_LAST_YEAR } from './constants.js';
 import { buildCalendarWeeks, toDateKey } from './utils/date.js';
 import { isPaletteShortcut } from './utils/keyboard.js';
-import { getDateRange } from './utils/range.js';
-import { computeStats, computeWidgetStats } from './utils/stats.js';
+import { getLastTwelveMonths } from './utils/range.js';
+import { computeWidgetStats, getLongestStreak } from './utils/stats.js';
 import { downloadBackup } from './utils/storage.js';
 import './App.css';
 
@@ -41,7 +43,10 @@ export default function App() {
   const { lockedDays, toggleDay, importDays } = useLockedDays();
   const lifts = useLifts();
   const photos = usePhotos();
+  const { preferences, updatePreferences } = usePreferences();
   const [isPaletteOpen, setIsPaletteOpen] = useState(false);
+  // The walkthrough opens by itself on the first visit only.
+  const [isTutorialOpen, setIsTutorialOpen] = useState(() => !preferences.tutorialDone);
 
   // Ctrl K / ⌘ K toggles the command palette from anywhere.
   useEffect(() => {
@@ -56,9 +61,9 @@ export default function App() {
 
   // ---- Derived data (recomputed only when its inputs change) ----
   // The calendar always shows the last 12 months.
-  const range = useMemo(() => getDateRange(RANGE_LAST_YEAR, today), [today]);
+  const range = useMemo(() => getLastTwelveMonths(today), [today]);
   const weeks = useMemo(() => buildCalendarWeeks(range, today), [range, today]);
-  const stats = useMemo(() => computeStats(lockedDays, range, today), [lockedDays, range, today]);
+  const longestStreak = useMemo(() => getLongestStreak(lockedDays), [lockedDays]);
   const widgetStats = useMemo(() => computeWidgetStats(lockedDays, today), [lockedDays, today]);
 
   const todayKey = toDateKey(today);
@@ -81,6 +86,11 @@ export default function App() {
       run: () => lifts.setUnit(lifts.liftData.unit === 'kg' ? 'lb' : 'kg'),
     },
     {
+      id: 'tutorial',
+      label: 'Show the tutorial',
+      run: () => setIsTutorialOpen(true),
+    },
+    {
       id: 'export',
       label: 'Export backup',
       hint: 'JSON file',
@@ -97,28 +107,38 @@ export default function App() {
         onImportDays={importDays}
         lifts={lifts}
         photos={photos}
+        preferences={preferences}
+        onChangePreferences={updatePreferences}
+        onShowTutorial={() => setIsTutorialOpen(true)}
         onOpenPalette={() => setIsPaletteOpen(true)}
       />
 
-      <main className="app__main">
+      <main className={`app__main app__main--runner-${preferences.runnerPosition}`}>
         <TodayCard isLocked={isTodayLocked} onToggle={() => toggleDay(todayKey)}>
-          <Runner />
+          <TodayInfo today={today} preferences={preferences} />
+          <Runner position={preferences.runnerPosition} />
         </TodayCard>
 
-        <Overview stats={stats} widgetStats={widgetStats} liftData={lifts.liftData} photos={photos.photos} />
+        <Overview
+          longestStreak={longestStreak}
+          widgetStats={widgetStats}
+          liftData={lifts.liftData}
+          photos={photos.photos}
+        />
 
         <section className="card" aria-label="Locked-in days, last 12 months">
-          <ContributionGraph
-            weeks={weeks}
-            lockedDays={lockedDays}
-            onToggleDay={toggleDay}
-            showHint={false}
-            showWeekdays={false}
-          />
+          <ContributionGraph weeks={weeks} lockedDays={lockedDays} onToggleDay={toggleDay} />
         </section>
       </main>
 
       <CommandPalette isOpen={isPaletteOpen} onClose={() => setIsPaletteOpen(false)} commands={commands} />
+      <Tutorial
+        isOpen={isTutorialOpen}
+        onClose={() => {
+          setIsTutorialOpen(false);
+          if (!preferences.tutorialDone) updatePreferences({ tutorialDone: true });
+        }}
+      />
     </div>
   );
 }

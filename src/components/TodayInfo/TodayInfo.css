@@ -1,0 +1,46 @@
+.today-info {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.today-info__date {
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--color-main);
+}
+
+.today-info__weather {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  font-size: 13px;
+  color: var(--color-text-muted);
+}
+
+.today-info__icon {
+  flex: none;
+  color: var(--color-main);
+}
+
+.today-info__temperature {
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.today-info__place {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.today-info--compact .today-info__date {
+  font-size: 15px;
+}
+
+.today-info--compact .today-info__weather {
+  font-size: 12px;
+}

@@ -1,15 +1,29 @@
 /*
- * The track spans the bar's full width and sits on its top edge. The runner
- * moves across it (100cqw = track width) and turns around at each end.
+ * The track spans the bar and the runner moves across it (100cqw = track
+ * width), turning around at each end. Two placements (Settings → Runner):
+ *   top     feet on the bar's top border, running along the edge
+ *   inside  inside the bar, in the space between the date and the lock-in square
  */
 .runner-track {
-  position: absolute;
-  left: var(--space-4);
-  right: var(--space-4);
-  bottom: calc(100% - 3px); /* feet on the bar's top border */
   height: 72px;
   container-type: inline-size;
   pointer-events: none;
+}
+
+.runner-track--top {
+  position: absolute;
+  left: var(--space-4);
+  right: var(--space-4);
+  bottom: calc(100% - 3px);
+}
+
+.runner-track--inside {
+  position: relative;
+  flex: 1;
+  align-self: stretch;
+  height: auto;
+  min-height: 72px;
+  margin-block: calc(var(--space-5) * -1); /* use the bar's full height */
 }
 
 .runner {
@@ -168,7 +182,9 @@
   border: 1.5px solid var(--color-accent);
   border-radius: var(--radius-md);
   background: var(--color-surface);
-  box-shadow: 0 0 0 4px var(--color-accent-glow), 0 10px 24px rgba(16, 24, 40, 0.18);
+  box-shadow:
+    0 0 0 4px var(--color-accent-glow),
+    0 10px 24px rgba(16, 24, 40, 0.18);
   font-size: 13px;
   font-weight: 600;
   line-height: 1.4;

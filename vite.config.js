@@ -27,7 +27,8 @@ function contentSecurityPolicy() {
           "style-src 'self'",
           "img-src 'self' data: blob:",
           "font-src 'self'",
-          "connect-src 'self'",
+          // Weather only (see src/utils/weather.js); nothing else may be contacted.
+          "connect-src 'self' https://api.open-meteo.com https://geocoding-api.open-meteo.com",
           "object-src 'none'",
           "base-uri 'none'",
           "form-action 'none'",

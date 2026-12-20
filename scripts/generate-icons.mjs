@@ -5,7 +5,6 @@
  *
  * Input:   assets/logo.jpg   (the lion photo)
  * Outputs: src/extension/public/icons/icon-{16,32,48,128}.png   Chrome toolbar + extension icons
- *          src/assets/logo.png                                   Header logo in the app and popup
  *          public/favicon.png                                    Browser tab icon (web version)
  *          src/assets/lion.jpg                                   Large photo for the tracker's lion panel
  *
@@ -36,7 +35,6 @@ const RING_WIDTH = 26; // at MASTER_SIZE
 
 const OUTPUTS = [
   ...[16, 32, 48, 128].map((size) => ({ size, path: `src/extension/public/icons/icon-${size}.png` })),
-  { size: 256, path: 'src/assets/logo.png' },
   { size: 64, path: 'public/favicon.png' },
 ];
 

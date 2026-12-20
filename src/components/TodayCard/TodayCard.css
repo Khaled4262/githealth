@@ -2,10 +2,14 @@
   position: relative;
   display: flex;
   align-items: center;
-  justify-content: flex-end;
+  justify-content: space-between;
+  gap: var(--space-4);
   min-height: 104px;
   padding: var(--space-5) var(--space-6);
-  transition: border-color 250ms ease, background 250ms ease, box-shadow 200ms ease;
+  transition:
+    border-color 250ms ease,
+    background 250ms ease,
+    box-shadow 200ms ease;
 }
 
 .today-card--locked {

@@ -69,16 +69,6 @@ export function SettingsIcon(props) {
   );
 }
 
-export function ExternalLinkIcon(props) {
-  return (
-    <svg {...baseProps} {...props}>
-      <path d="M15 3h6v6" />
-      <path d="M10 14 21 3" />
-      <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
-    </svg>
-  );
-}
-
 export function ChevronDownIcon(props) {
   return (
     <svg {...baseProps} {...props}>
@@ -149,14 +139,6 @@ export function CloseIcon(props) {
   );
 }
 
-export function FolderIcon(props) {
-  return (
-    <svg {...baseProps} {...props}>
-      <path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z" />
-    </svg>
-  );
-}
-
 export function TrashIcon(props) {
   return (
     <svg {...baseProps} {...props}>
@@ -171,6 +153,71 @@ export function CalendarIcon(props) {
     <svg {...baseProps} {...props}>
       <rect x="3" y="4" width="18" height="18" rx="2" />
       <path d="M16 2v4M8 2v4M3 10h18" />
+    </svg>
+  );
+}
+
+/* ---- Weather ---- */
+
+export function CloudIcon(props) {
+  return (
+    <svg {...baseProps} {...props}>
+      <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z" />
+    </svg>
+  );
+}
+
+export function PartlyCloudyIcon(props) {
+  return (
+    <svg {...baseProps} {...props}>
+      <path d="M12 2v2M4.93 4.93l1.41 1.41M20 12h2M19.07 4.93l-1.41 1.41" />
+      <path d="M15.95 12.7A4 4 0 0 0 8.1 9.6" />
+      <path d="M13 22H7a5 5 0 1 1 4.9-6H13a3 3 0 0 1 0 6Z" />
+    </svg>
+  );
+}
+
+export function FogIcon(props) {
+  return (
+    <svg {...baseProps} {...props}>
+      <path d="M4 14.9A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.24" />
+      <path d="M16 17H7M17 21H9" />
+    </svg>
+  );
+}
+
+export function RainIcon(props) {
+  return (
+    <svg {...baseProps} {...props}>
+      <path d="M4 14.9A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.24" />
+      <path d="M16 14v6M8 14v6M12 16v6" />
+    </svg>
+  );
+}
+
+export function SnowIcon(props) {
+  return (
+    <svg {...baseProps} {...props}>
+      <path d="M4 14.9A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.24" />
+      <path d="M8 15h.01M8 19h.01M12 17h.01M12 21h.01M16 15h.01M16 19h.01" />
+    </svg>
+  );
+}
+
+export function StormIcon(props) {
+  return (
+    <svg {...baseProps} {...props}>
+      <path d="M6 16.33A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 .5 8.97" />
+      <path d="m13 12-3 5h4l-3 5" />
+    </svg>
+  );
+}
+
+export function MapPinIcon(props) {
+  return (
+    <svg {...baseProps} {...props}>
+      <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+      <circle cx="12" cy="10" r="3" />
     </svg>
   );
 }

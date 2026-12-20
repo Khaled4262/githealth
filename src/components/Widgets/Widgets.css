@@ -7,23 +7,38 @@
   color: var(--color-streak);
 }
 
-.streak-widget__row {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: var(--space-3);
+.streak-widget__value {
+  font-size: 40px;
 }
 
-.streak-widget__best {
-  text-align: right;
-}
-
-.streak-widget__best-value {
+.streak-widget__range {
   font-family: var(--font-display);
-  font-size: 22px;
+  font-size: 18px;
   font-weight: 700;
-  line-height: 1.1;
+  line-height: 1.2;
   color: var(--color-text);
+}
+
+/* A small timeline: a square marker at each end, joined by the streak's line. */
+.streak-widget__timeline {
+  display: flex;
+  align-items: center;
+  margin-block: var(--space-2);
+}
+
+.streak-widget__marker {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  background: var(--color-locked);
+}
+
+.streak-widget__line {
+  flex: 1;
+  height: 3px;
+  background: var(--color-locked);
+  opacity: 0.6;
 }
 
 /* ---- Last 7 days ---- */

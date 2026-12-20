@@ -6,7 +6,7 @@
   height: var(--hit-target);
   overflow: hidden;
   border: 1.5px solid var(--color-accent);
-  border-radius: 999px;
+  border-radius: var(--radius-md);
   background: var(--color-surface);
   color: var(--color-main);
   box-shadow: 0 6px 16px -8px var(--color-accent-glow);
@@ -24,7 +24,9 @@
 .count-stepper__half {
   display: grid;
   place-items: center;
-  transition: background-color 120ms ease, color 120ms ease;
+  transition:
+    background-color 120ms ease,
+    color 120ms ease;
 }
 
 .count-stepper__half:hover {
