@@ -17,6 +17,27 @@ html[data-theme='dark'] {
   color-scheme: dark;
 }
 
+/*
+ * Scroll bars: no grey system bar with arrows. Scrolling boxes (Settings, the
+ * palette, privacy text, the calendar) get a thin accent bar that shows only
+ * while the pointer is over them or they have focus; the page gets a thin,
+ * quiet one. Standard properties only, so no layout cost.
+ */
+html {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-border) transparent;
+}
+
+html * {
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+}
+
+html *:hover,
+html *:focus-within {
+  scrollbar-color: var(--color-accent) transparent;
+}
+
 body {
   margin: 0;
   font-family: var(--font-sans);
