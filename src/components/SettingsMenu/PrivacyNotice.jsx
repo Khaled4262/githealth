@@ -1,7 +1,6 @@
 /**
- * Privacy and terms text. `PrivacyTerms` is the text itself, shared by the
- * last tutorial step and by `PrivacyNotice`, the collapsible version shown in
- * Settings > More above the delete button.
+ * The privacy and terms text, shared by the last tutorial step and by the
+ * Privacy & terms box in Settings > More (PrivacyDialog).
  */
 export function PrivacyTerms() {
   return (
@@ -39,16 +38,5 @@ export function PrivacyTerms() {
         <li>You are responsible for keeping backups of your data.</li>
       </ul>
     </>
-  );
-}
-
-export default function PrivacyNotice() {
-  return (
-    <details className="privacy-notice">
-      <summary className="privacy-notice__toggle">Privacy &amp; terms</summary>
-      <div className="privacy-notice__body">
-        <PrivacyTerms />
-      </div>
-    </details>
   );
 }

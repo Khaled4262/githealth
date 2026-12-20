@@ -7,6 +7,10 @@
  * everything saved on this device. PRs can only be changed
  * here; the PR cube on the dashboard just shows them.
  *
+ * Scrolling past either end of the panel stretches it a little and it springs
+ * back (see useRubberBand). Opening the app at #weather opens the panel with
+ * the city box focused (the popup links there).
+ *
  * The gear's centre is "magnetic": when the pointer comes within a few pixels
  * of the button, the small circle leans toward it (see useMagnet).
  *
@@ -28,7 +32,7 @@ import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import HoldButton from '../HoldButton/HoldButton.jsx';
 import AddPrSection from './AddPrSection.jsx';
 import PhotosSection from './PhotosSection.jsx';
-import PrivacyNotice from './PrivacyNotice.jsx';
+import PrivacyDialog from './PrivacyDialog.jsx';
 import RunnerSection from './RunnerSection.jsx';
 import WeatherSection from './WeatherSection.jsx';
 import {
@@ -46,7 +50,9 @@ import {
   parseBackupPrs,
   parseLockedDays,
 } from '../../utils/storage.js';
+import { WEATHER_SETTINGS_HASH } from '../../constants.js';
 import { useMagnet } from '../../hooks/useMagnet.js';
+import { useRubberBand } from '../../hooks/useRubberBand.js';
 import { pluralize } from '../../utils/text.js';
 import './SettingsMenu.css';
 
@@ -63,15 +69,20 @@ export default function SettingsMenu({
   const containerRef = useRef(null);
   const buttonRef = useRef(null);
   const panelRef = useRef(null);
+  const contentRef = useRef(null);
   const fileInputRef = useRef(null);
 
-  const [isOpen, setIsOpen] = useState(false);
+  // Opened from the popup's "Set your city" link: start open, on the city box.
+  const openedForCityRef = useRef(window.location.hash === WEATHER_SETTINGS_HASH);
+  const [isOpen, setIsOpen] = useState(openedForCityRef.current);
   const [statusMessage, setStatusMessage] = useState(null);
   const [importMessage, setImportMessage] = useState(null); // { text, isError } | null
   useMagnet(buttonRef, { disabled: isOpen });
+  useRubberBand(panelRef, contentRef, isOpen);
 
   const close = useCallback(({ returnFocus = true } = {}) => {
     setIsOpen(false);
+    openedForCityRef.current = false;
     setStatusMessage(null);
     setImportMessage(null);
     if (returnFocus) buttonRef.current?.focus();
@@ -81,7 +92,14 @@ export default function SettingsMenu({
   useEffect(() => {
     if (!isOpen) return undefined;
 
-    panelRef.current?.focus();
+    if (openedForCityRef.current) {
+      window.history.replaceState(null, '', window.location.pathname + window.location.search);
+      const cityInput = panelRef.current?.querySelector('.weather-settings__input');
+      cityInput?.scrollIntoView({ block: 'center' });
+      cityInput?.focus();
+    } else {
+      panelRef.current?.focus();
+    }
 
     function handlePointerDown(event) {
       if (!containerRef.current.contains(event.target)) close({ returnFocus: false });
@@ -158,95 +176,100 @@ export default function SettingsMenu({
           aria-label="Settings"
           tabIndex={-1}
         >
-          <h2 className="settings-menu__title">Settings</h2>
+          <div ref={contentRef} className="settings-menu__content">
+            <h2 className="settings-menu__title">Settings</h2>
 
-          <AddPrSection lifts={lifts} />
-          <RunnerSection
-            position={preferences.runnerPosition}
-            onChange={(runnerPosition) => onChangePreferences({ runnerPosition })}
-          />
-          <PhotosSection
-            photos={photos}
-            autoplay={preferences.photoAutoplay}
-            onChangeAutoplay={(photoAutoplay) => onChangePreferences({ photoAutoplay })}
-          />
-          <WeatherSection preferences={preferences} onChange={onChangePreferences} />
+            <AddPrSection lifts={lifts} />
+            <RunnerSection
+              position={preferences.runnerPosition}
+              onChange={(runnerPosition) => onChangePreferences({ runnerPosition })}
+            />
+            <PhotosSection
+              photos={photos}
+              autoplay={preferences.photoAutoplay}
+              onChangeAutoplay={(photoAutoplay) => onChangePreferences({ photoAutoplay })}
+            />
+            <WeatherSection preferences={preferences} onChange={onChangePreferences} />
 
-          <details className="settings-menu__more">
-            <summary className="settings-menu__more-toggle">
-              More
-              <ChevronDownIcon className="settings-menu__more-icon" />
-            </summary>
-            <div className="settings-menu__more-body">
-              <button
-                type="button"
-                className="button settings-menu__action settings-menu__action--first"
-                onClick={() => {
-                  close({ returnFocus: false });
-                  onShowTutorial();
-                }}
-              >
-                Getting started
-              </button>
-
-              <h3 className="settings-menu__label settings-menu__label--spaced">Backup</h3>
-              <p className="settings-menu__description">
-                Import or download your locked-in days and PRs as a JSON file. Your data stays in this
-                browser.
-              </p>
-              <input
-                ref={fileInputRef}
-                type="file"
-                accept="application/json,.json"
-                className="visually-hidden"
-                tabIndex={-1}
-                aria-hidden="true"
-                onChange={handleImportFile}
-              />
-              <button
-                type="button"
-                className="button settings-menu__action"
-                onClick={() => fileInputRef.current?.click()}
-              >
-                <UploadIcon />
-                Import JSON file
-              </button>
-              {importMessage && (
-                <p
-                  className={`settings-menu__status${importMessage.isError ? ' settings-menu__status--error' : ''}`}
-                  role={importMessage.isError ? 'alert' : 'status'}
+            <details className="settings-menu__more">
+              <summary className="settings-menu__more-toggle">
+                More
+                <ChevronDownIcon className="settings-menu__more-icon" />
+              </summary>
+              <div className="settings-menu__more-body">
+                <button
+                  type="button"
+                  className="button settings-menu__action settings-menu__action--first"
+                  onClick={() => {
+                    close({ returnFocus: false });
+                    onShowTutorial();
+                  }}
                 >
-                  {importMessage.text}
-                </p>
-              )}
-              <HoldButton className="settings-menu__action" onConfirm={handleExport}>
-                <span className={`icon-morph${statusMessage ? ' icon-morph--done' : ''}`} aria-hidden="true">
-                  <DownloadIcon className="icon-morph__from" />
-                  <CheckIcon className="icon-morph__to" />
-                </span>
-                {statusMessage ? 'Exported' : 'Hold to export'}
-              </HoldButton>
-              {statusMessage && (
-                <p className="settings-menu__status" role="status">
-                  {statusMessage}
-                </p>
-              )}
+                  Getting started
+                </button>
 
-              <PrivacyNotice />
+                <h3 className="settings-menu__label settings-menu__label--spaced">Backup</h3>
+                <p className="settings-menu__description">
+                  Import or download your locked-in days and PRs as a JSON file. Your data stays in this
+                  browser.
+                </p>
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="application/json,.json"
+                  className="visually-hidden"
+                  tabIndex={-1}
+                  aria-hidden="true"
+                  onChange={handleImportFile}
+                />
+                <button
+                  type="button"
+                  className="button settings-menu__action"
+                  onClick={() => fileInputRef.current?.click()}
+                >
+                  <UploadIcon />
+                  Import JSON file
+                </button>
+                {importMessage && (
+                  <p
+                    className={`settings-menu__status${importMessage.isError ? ' settings-menu__status--error' : ''}`}
+                    role={importMessage.isError ? 'alert' : 'status'}
+                  >
+                    {importMessage.text}
+                  </p>
+                )}
+                <HoldButton className="settings-menu__action" onConfirm={handleExport}>
+                  <span
+                    className={`icon-morph${statusMessage ? ' icon-morph--done' : ''}`}
+                    aria-hidden="true"
+                  >
+                    <DownloadIcon className="icon-morph__from" />
+                    <CheckIcon className="icon-morph__to" />
+                  </span>
+                  {statusMessage ? 'Exported' : 'Hold to export'}
+                </HoldButton>
+                {statusMessage && (
+                  <p className="settings-menu__status" role="status">
+                    {statusMessage}
+                  </p>
+                )}
 
-              <HoldButton className="settings-menu__action hold-button--danger" onConfirm={handleDeleteAll}>
-                <TrashIcon />
-                Hold to delete from this device
-              </HoldButton>
-              <p className="settings-menu__description">
-                Deletes your days, PRs, photos and settings from this browser. Export a backup first if you
-                want to keep them.
-              </p>
-              <p className="settings-menu__description settings-menu__version">
-                GitHealth v{__APP_VERSION__}
-              </p>
-            </div>
-          </details>
+                <PrivacyDialog />
+
+                <HoldButton className="settings-menu__action hold-button--danger" onConfirm={handleDeleteAll}>
+                  <TrashIcon />
+                  Hold to delete from this device
+                </HoldButton>
+                <p className="settings-menu__description">
+                  Deletes your days, PRs, photos and settings from this browser. Export a backup first if you
+                  want to keep them.
+                </p>
+                <p className="settings-menu__description settings-menu__version">
+                  GitHealth v{__APP_VERSION__}
+                </p>
+              </div>
+            </details>
+          </div>
         </div>
       )}
     </div>
