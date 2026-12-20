@@ -1,8 +1,8 @@
 /**
  * SettingsMenu — gear icon button that opens the settings panel.
  *
- * Sections: "Add PR" (expands in place), photos for the lion panel, the
- * weather city, the Drill Sergeant (runner), and under "More": Getting started, backup
+ * Sections: "Add PR" (expands in place), the Drill Sergeant (runner) right
+ * under it, photos, the weather city, and under "More": Getting started, backup
  * import and export (days and PRs), privacy and terms, and hold-to-delete for
  * everything saved on this device. PRs can only be changed
  * here; the PR cube on the dashboard just shows them.
@@ -161,16 +161,16 @@ export default function SettingsMenu({
           <h2 className="settings-menu__title">Settings</h2>
 
           <AddPrSection lifts={lifts} />
+          <RunnerSection
+            position={preferences.runnerPosition}
+            onChange={(runnerPosition) => onChangePreferences({ runnerPosition })}
+          />
           <PhotosSection
             photos={photos}
             autoplay={preferences.photoAutoplay}
             onChangeAutoplay={(photoAutoplay) => onChangePreferences({ photoAutoplay })}
           />
           <WeatherSection preferences={preferences} onChange={onChangePreferences} />
-          <RunnerSection
-            position={preferences.runnerPosition}
-            onChange={(runnerPosition) => onChangePreferences({ runnerPosition })}
-          />
 
           <details className="settings-menu__more">
             <summary className="settings-menu__more-toggle">
