@@ -15,12 +15,12 @@ The only optional network use is the weather, for a city you choose.
 ## Features
 
 - **Hold to lock in.** The bar under the header has one empty square. Hold it
-  until it fills and today counts; hold a full square to undo. Enter or Space
-  toggles it instantly.
+  until it fills and today counts; click a full square to undo (it empties
+  instantly). Enter or Space toggles it too.
 - **Date and weather** in the same bar. Pick a city in Settings to see its
   current temperature and conditions (°C or °F).
-- **A runner on the bar.** He runs along the top of the bar, or inside it
-  (your choice in Settings). Every 90 seconds he says a random line; hover
+- **The Drill Sergeant.** A runner on the bar, running along its top edge or
+  inside it (your choice in Settings). Every 90 seconds he says a random line; hover
   over him (or focus him) to hear one.
 - **Widgets** beside the lion panel:
   - **Streak cube:** your longest streak. Double-click to turn it and see the
@@ -30,23 +30,26 @@ The only optional network use is the weather, for a city you choose.
     compares with your bodyweight. Double-click to turn it to your deadlift PR.
   - **Consistency:** the share of the last year you were locked in, plus your
     all-time total.
-- **Lion panel slideshow.** The lion, then up to 3 photos you add, changing with an
-  up/down cube turn. Click, swipe or use the arrow keys to change them.
+- **Photo cube.** The lion, then up to 3 photos you add. The whole card turns
+  top to bottom every 7.5 seconds (can be turned off in Settings); double-click,
+  swipe or use the arrow keys to turn it yourself.
 - **Calendar:** the last 12 calendar months, each month named once. Click a
   square to toggle that day, or Tab in and use the arrow keys.
 - **Theme toggle:** click it and it widens to show sun | moon, the thumb
   slides across, the theme switches, and it shrinks back.
-- **First-launch tutorial:** a five-step walkthrough the first time you open
-  the app (replay it from Settings → More or Ctrl K).
+- **Getting started:** a short walkthrough the first time you open the app,
+  ending with the privacy & terms (Continue unlocks once you scroll to the
+  end). Replay it from Settings → More or Ctrl K.
 - **Command palette:** **Ctrl K** (⌘ K on a Mac) or the Ctrl K button to lock
   in today, switch theme, switch kg/lb or export a backup.
 - **Settings** (the gear):
   - **Add PR:** pick bench press or deadlift, switch kg/lb, enter the weight,
-    your bodyweight, the date, sets and reps, then hold **Update PR**.
-  - **Photos:** **Add photos** (up to 3).
+    your bodyweight, the date (from a built-in calendar), sets and reps, then
+    hold **Update PR**.
+  - **Photos:** **Add photos** (up to 3), and automatic photo changes on/off.
   - **Weather:** find your city, pick °C or °F.
-  - **Runner:** on top of the bar or inside it.
-  - **More:** the tutorial, import a backup, hold to export one, privacy and
+  - **Drill Sergeant:** on top of the bar or inside it.
+  - **More:** Getting started, import a backup, hold to export one, privacy and
     terms, and **Hold to delete from this device**.
 - **Browser extension:** a toolbar popup with the date, weather, the last 13
   weeks and the lock-in square, plus the full tracker in a tab.
