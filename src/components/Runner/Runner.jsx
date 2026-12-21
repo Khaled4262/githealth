@@ -12,7 +12,7 @@
  * With reduced motion turned on he stands still at the left end.
  *
  * Earned look: once you've been locked in on more than 25% of the last year,
- * he carries a rowing boat over his head.
+ * he carries a canoe over his head.
  *
  * @param {{ position?: 'top' | 'inside', hasBoat?: boolean }} props
  */
@@ -95,9 +95,9 @@ export default function Runner({ position = 'top', hasBoat = false }) {
 
 /**
  * The figure, facing right. Limbs swing from the shoulder and hip (see Runner.css).
- * With `hasBoat`, both arms go up to hold an upturned boat above his head.
+ * With `hasBoat`, both arms go up to hold a canoe above his head.
  */
-function RunnerFigure({ hasBoat }) {
+export function RunnerFigure({ hasBoat = false }) {
   return (
     <svg
       className="runner__figure"
@@ -142,11 +142,14 @@ function RunnerFigure({ hasBoat }) {
       {hasBoat ? (
         <>
           <path d="M23 17 L28 9 L31 2" className="runner__skin" />
-          {/* Upturned rowing boat, carried overhead: hull on top, gunwale underneath. */}
-          <g className="runner__boat">
-            <path d="M1 2 Q22 -13 43 2 Z" className="runner__boat-hull" />
-            <rect x="0" y="1" width="44" height="2.6" rx="1.3" className="runner__boat-rim" />
-            <path d="M12 -3.5 Q22 -8.5 32 -3.5" className="runner__boat-plank" />
+          {/* Canoe held overhead: long and slim, both ends sweeping up, the bow tipped up a little. */}
+          <g className="runner__boat" transform="translate(22 -7) rotate(-10)">
+            <path
+              d="M-32 -6 Q-22 2 0 2 Q22 2 32 -6 Q24 9 0 9 Q-24 9 -32 -6 Z"
+              className="runner__boat-hull"
+            />
+            <path d="M-29 -4 Q-20 4 0 4 Q20 4 29 -4" className="runner__boat-plank" />
+            <path d="M-32 -6 Q-22 2 0 2 Q22 2 32 -6" className="runner__boat-rim" />
           </g>
         </>
       ) : (
