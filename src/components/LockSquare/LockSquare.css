@@ -49,3 +49,61 @@
 .lock-square--locked .lock-square__fill {
   transform: scaleY(1);
 }
+
+/* ---- Locked in: pop, a light sweep across the fill, and a ring bursting out ---- */
+.lock-square--just-locked {
+  animation:
+    lock-pop 450ms var(--ease-bounce),
+    lock-ring 700ms var(--ease-out);
+}
+
+.lock-square--just-locked::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, 0.55) 50%, transparent 70%);
+  transform: translateX(-110%);
+  animation: lock-shine 600ms var(--ease-out) 80ms;
+  pointer-events: none;
+}
+
+@keyframes lock-pop {
+  0% {
+    transform: scale(1);
+  }
+  35% {
+    transform: scale(1.14);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes lock-ring {
+  from {
+    box-shadow:
+      0 0 0 0 var(--color-accent),
+      0 6px 16px -8px var(--color-accent-glow);
+  }
+  to {
+    box-shadow:
+      0 0 0 18px transparent,
+      0 6px 16px -8px var(--color-accent-glow);
+  }
+}
+
+@keyframes lock-shine {
+  to {
+    transform: translateX(110%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lock-square--just-locked {
+    animation: lock-ring 700ms ease;
+  }
+
+  .lock-square--just-locked::after {
+    display: none;
+  }
+}
