@@ -86,10 +86,19 @@ export default function PopupApp() {
         <ContributionGraph weeks={weeks} lockedDays={lockedDays} onToggleDay={toggleDay} showWeekdays />
       </section>
 
-      {/* Two-line button: what it does, and what's inside. Accent fill sweeps in on hover. */}
+      {/* Two-line button: what it does, and what's inside (or "Start here" until the tour is done). */}
       <button type="button" className="tracker-button" onClick={() => openFullTracker()}>
-        <span className="tracker-button__title">Open full tracker</span>
-        <span className="tracker-button__detail">Streaks · PRs · 12-month calendar</span>
+        {preferences.tutorialDone ? (
+          <>
+            <span className="tracker-button__title">Open full tracker</span>
+            <span className="tracker-button__detail">Streaks · PRs · 12-month calendar</span>
+          </>
+        ) : (
+          <>
+            <span className="tracker-button__title">Start here</span>
+            <span className="tracker-button__detail">The Drill Sergeant shows you around</span>
+          </>
+        )}
       </button>
     </main>
   );

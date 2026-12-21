@@ -51,7 +51,7 @@
 
 .tutorial__card {
   position: fixed;
-  width: min(420px, calc(100vw - 2 * var(--space-4)));
+  width: min(460px, calc(100vw - 2 * var(--space-4)));
   padding: var(--space-6);
   border: 1.5px solid var(--color-accent);
   border-radius: var(--radius-lg);
@@ -82,11 +82,51 @@
   color: var(--color-main);
 }
 
+/* The Drill Sergeant beside what he's saying. */
+.tutorial__say {
+  display: grid;
+  grid-template-columns: 48px 1fr;
+  gap: var(--space-3);
+  align-items: start;
+  margin-top: var(--space-3);
+}
+
+.tutorial__sergeant {
+  display: block;
+  transform-origin: bottom center;
+}
+
+/* He stands still in the card (no running) and bobs while he talks. */
+.tutorial__sergeant .runner__limb {
+  animation: none;
+}
+
+.tutorial__say--talking .tutorial__sergeant {
+  animation: sergeant-talk 360ms ease-in-out infinite alternate;
+}
+
 .tutorial__text {
-  min-height: 4.5em; /* steps don't change the dialog's height */
-  margin-top: var(--space-2);
+  display: grid;
+  min-height: 4.5em; /* steps don't change the card's height */
   font-size: 15px;
   line-height: 1.5;
+  cursor: default;
+}
+
+/* Full line (invisible) and the typed part share one cell, so typing never resizes the card. */
+.tutorial__text-full,
+.tutorial__text-typed {
+  grid-area: 1 / 1;
+}
+
+.tutorial__text-full {
+  visibility: hidden;
+}
+
+@keyframes sergeant-talk {
+  to {
+    transform: translateY(-3px) rotate(-2deg);
+  }
 }
 
 /* Progress as short square-ended dashes, filled up to the current step. */
@@ -156,5 +196,9 @@
   .tutorial__spot,
   .tutorial__card {
     transition: none;
+  }
+
+  .tutorial__say--talking .tutorial__sergeant {
+    animation: none;
   }
 }

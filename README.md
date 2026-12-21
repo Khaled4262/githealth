@@ -15,14 +15,15 @@ The only optional network use is the weather, for a city you choose.
 ## Features
 
 - **Hold to lock in.** The bar under the header has one empty square. Hold it
-  until it fills and today counts; click a full square to undo (it empties
+  until it fills and today counts: the square pops, shines and sends out a
+  ring so you know it took. Click a full square to undo (it empties
   instantly). Enter or Space toggles it too.
 - **Date and weather** in the same bar. Pick a city in Settings to see its
   current temperature and conditions (°C or °F).
 - **The Drill Sergeant.** A runner on the bar, running along its top edge or
   inside it (your choice in Settings). Every 90 seconds he says a random line; hover
   over him (or focus him) to hear one. Get your consistency above 25% and he
-  carries a boat. His lines live in `src/components/Runner/lines.js`.
+  carries a canoe. His lines live in `src/components/Runner/lines.js`.
 - **Widgets** beside the lion panel:
   - **Streak cube:** your longest streak. Double-click to turn it and see the
     dates it ran, e.g. Nov 12 → Dec 1.
@@ -38,7 +39,8 @@ The only optional network use is the weather, for a city you choose.
   square to toggle that day, or Tab in and use the arrow keys.
 - **Theme toggle:** click it and it widens to show sun | moon, the thumb
   slides across, the theme switches, and it shrinks back.
-- **Getting started:** a guided tour the first time you open the app. Each
+- **Getting started:** a guided tour the first time you open the app,
+  narrated by the Drill Sergeant (he introduces himself, then GitHealth). Each
   step lights up the part of the page it explains (including where to delete
   everything), ending with the privacy & terms (Continue unlocks once you scroll to the
   end). Replay it from Settings → More or Ctrl K.
@@ -60,7 +62,9 @@ The only optional network use is the weather, for a city you choose.
   a tab. The extension keeps its own data, separate from the web version
   (browsers give each site its own storage), so set your city in the
   extension's tracker. "Set your city" in the popup takes you there. Use a
-  backup to move days between them.
+  backup to move days between them. Installing the extension opens the
+  tracker once so the tour runs; until then the popup button says "Start
+  here".
 - **Accessible:** 44px targets, full keyboard control, visible focus and
   reduced-motion support.
 

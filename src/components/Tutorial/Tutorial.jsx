@@ -2,6 +2,9 @@
  * Tutorial — "Getting started": a short walkthrough shown the first time the
  * app opens (and again from Settings → More → Getting started, or Ctrl K).
  *
+ * The Drill Sergeant narrates it: he introduces himself, then GitHealth, and
+ * each line types itself out beside him while he bobs as he talks.
+ *
  * It is a guided tour: each step lights up the part of the page it talks about
  * (the rest dims), scrolls it into view, and the card glides next to it. Steps
  * without a target sit in the middle. The spotlight follows scrolling and
@@ -20,42 +23,57 @@
  * @param {() => void} props.onClose  Called when the user continues (or closes a replay).
  */
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { RunnerFigure } from '../Runner/Runner.jsx';
 import { PrivacyTerms } from '../SettingsMenu/PrivacyNotice.jsx';
 import { PALETTE_SHORTCUT } from '../../utils/keyboard.js';
 import './Tutorial.css';
 
-/** `target` is a CSS selector for the part of the page a step lights up (none = centred). */
+/**
+ * The tour, in the Drill Sergeant's words. `target` is a CSS selector for the
+ * part of the page a step lights up (none = the card sits in the middle).
+ */
 const STEPS = [
   {
-    title: 'Welcome to GitHealth',
-    text: "Every day you're locked in (you trained, ate well, slept well), mark it. Over time you build a year of green squares.",
+    title: 'Drill Sergeant, reporting',
+    text: "Listen up, recruit! I'm your Drill Sergeant. I run laps on your today bar and I'll keep you honest. Let me show you around.",
+  },
+  {
+    title: 'This is GitHealth',
+    text: "Every day you're locked in (you trained, ate well, slept well), you mark it. Stack enough of them and you get a year of green. It all stays in this browser.",
   },
   {
     title: 'Hold to lock in today',
     target: '.today-card .lock-square',
-    text: 'In the bar at the top, press and hold the square until it fills. Click it again to undo. Enter or Space works too.',
+    text: "See that square? Press and hold it until it fills. That's today, locked in. Click it again to undo. Enter or Space works too.",
   },
   {
     title: 'Turn the cubes',
     target: '.overview',
-    text: 'Double-click the streak widget to see when your best streak ran, the PR widget to switch between bench press and deadlift, and the photo widget for the next photo.',
+    text: 'Double-click the streak to see when your best run happened, the PR cube to switch bench press and deadlift, and the photo for the next one.',
   },
   {
     title: 'Fix any day',
     target: '.graph',
-    text: 'Click a square in the calendar to lock in or undo a past day.',
+    text: 'Forgot to log a day? Click its square in the calendar. Honest days only.',
   },
   {
     title: 'Make it yours',
     target: '.header__actions',
-    text: `Settings holds your PRs, up to 3 photos, the weather city, the Drill Sergeant, and backups. Press ${PALETTE_SHORTCUT} for quick actions.`,
+    text: `Settings holds your PRs, photos, the weather city, my spot on the bar, and backups. ${PALETTE_SHORTCUT} gets you quick actions.`,
   },
   {
     title: 'Start over any time',
     target: '.settings-menu > .icon-button',
-    text: 'Settings → More → Hold to delete from this device erases your days, PRs, photos and settings from this browser. Export a backup first if you want to keep them.',
+    text: 'Want a clean slate? Settings → More → Hold to delete from this device wipes everything here. Export a backup first.',
   },
 ];
+
+/** What he says above the privacy & terms. */
+const TERMS_LINE = 'Last thing, recruit. Read the rules, all the way down.';
+
+/** Narration speed: characters added per tick, and the tick length. */
+const TYPE_CHARS_PER_TICK = 2;
+const TYPE_TICK_MS = 28;
 
 /** Space between the spotlight and what it lights up, and between it and the card. */
 const SPOT_PADDING_PX = 8;
@@ -98,6 +116,40 @@ const TERMS_STEP = STEPS.length;
 const TOTAL_STEPS = STEPS.length + 1;
 /** Within this many pixels of the bottom counts as "scrolled to the end". */
 const END_SLACK_PX = 4;
+
+/**
+ * The Drill Sergeant "says" `text`: it types itself out (all at once with
+ * reduced motion; a click shows the rest). Space for the whole line is kept
+ * from the start so the card doesn't grow, and screen readers get the full
+ * text straight away.
+ */
+function Narration({ text }) {
+  const [shown, setShown] = useState(() => (prefersReducedMotion() ? text.length : 0));
+  const isTyping = shown < text.length;
+
+  useEffect(() => {
+    if (!isTyping) return undefined;
+    const timer = setTimeout(() => setShown((count) => count + TYPE_CHARS_PER_TICK), TYPE_TICK_MS);
+    return () => clearTimeout(timer);
+  }, [shown, isTyping]);
+
+  return (
+    <div className={`tutorial__say${isTyping ? ' tutorial__say--talking' : ''}`}>
+      <span className="tutorial__sergeant" aria-hidden="true">
+        <RunnerFigure />
+      </span>
+      <p className="tutorial__text" onClick={() => setShown(text.length)}>
+        <span className="visually-hidden">{text}</span>
+        <span className="tutorial__text-full" aria-hidden="true">
+          {text}
+        </span>
+        <span className="tutorial__text-typed" aria-hidden="true">
+          {text.slice(0, shown)}
+        </span>
+      </p>
+    </div>
+  );
+}
 
 export default function Tutorial({ isOpen, hasAccepted, onClose }) {
   const dialogRef = useRef(null);
@@ -199,6 +251,7 @@ export default function Tutorial({ isOpen, hasAccepted, onClose }) {
             <h2 id="tutorial-title" className="tutorial__title">
               Privacy &amp; terms
             </h2>
+            <Narration key="terms" text={TERMS_LINE} />
             <div
               ref={termsRef}
               className="tutorial__terms privacy-notice__body"
@@ -215,7 +268,7 @@ export default function Tutorial({ isOpen, hasAccepted, onClose }) {
             <h2 id="tutorial-title" className="tutorial__title">
               {STEPS[step].title}
             </h2>
-            <p className="tutorial__text">{STEPS[step].text}</p>
+            <Narration key={step} text={STEPS[step].text} />
           </>
         )}
 
