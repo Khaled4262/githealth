@@ -1,4 +1,0 @@
-model = "gpt-6.2-sol" 
-review_model = "gpt-6.3-astra" 
-[agents] 
-default_subagent_model = "gpt-6-luna"

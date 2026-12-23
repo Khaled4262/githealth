@@ -9,3 +9,5 @@ build/
 *.crx 
 dist-extension/
 .claude/
+.codex/
+.llm/
