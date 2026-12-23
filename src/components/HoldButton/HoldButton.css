@@ -61,3 +61,46 @@
 .button.hold-button--danger.hold-button--holding {
   color: #ffffff;
 }
+
+/* Keep the hit area fixed so shrinking the track cannot cancel the hold. */
+.button.hold-button--export,
+.button.hold-button--export:hover:not(:disabled) {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  color: var(--color-main);
+  transform: none;
+}
+
+.hold-button--export::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 1.5px solid var(--color-accent);
+  background: var(--color-surface);
+  border-radius: var(--radius-md);
+  transition: inset 160ms ease, border-radius 160ms ease;
+}
+
+.hold-button--export .hold-button__content {
+  transition: opacity 100ms ease;
+}
+
+.hold-button--export .hold-button__fill {
+  inset: calc(50% - 5px) 0;
+  border-radius: 10px;
+  transition: none;
+}
+
+.hold-button--export.hold-button--holding::before {
+  inset-block: calc(50% - 5px);
+  border-radius: 10px;
+}
+
+.hold-button--export.hold-button--holding .hold-button__content {
+  opacity: 0;
+}
+
+.hold-button--export.hold-button--holding .hold-button__fill {
+  transition: transform calc(var(--hold-ms) - 120ms) linear 100ms;
+}

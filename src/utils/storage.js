@@ -27,10 +27,11 @@ export function serializeLockedDays(lockedDays) {
  * Invalid entries are skipped (and counted) so one bad entry can't wipe the rest.
  *
  * @param {string} text
+ * @param {boolean} [options.strict] Reject malformed dates before replacing the calendar.
  * @returns {{ days: string[], skippedCount: number }}
  * @throws {Error} If the text can't be used at all.
  */
-export function parseLockedDays(text) {
+export function parseLockedDays(text, { strict = false } = {}) {
   let data;
   try {
     data = JSON.parse(text);
@@ -43,7 +44,11 @@ export function parseLockedDays(text) {
     throw new Error('No "lockedDays" list was found in saved data.');
   }
 
-  const days = [...new Set(entries.filter(isValidDateKey))];
+  const valid = entries.filter(isValidDateKey);
+  if (strict && valid.length !== entries.length) {
+    throw new Error('Invalid calendar dates. No changes made.');
+  }
+  const days = [...new Set(valid)];
   return { days, skippedCount: entries.length - days.length };
 }
 
@@ -115,5 +120,6 @@ export function downloadBackup(lockedDays, liftData) {
   link.download = `githealth-backup-${toDateKey(new Date())}.json`;
   link.click();
 
-  URL.revokeObjectURL(url);
+  // Give Chrome time to open the blob before releasing the download URL.
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
 }

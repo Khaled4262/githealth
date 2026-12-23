@@ -19,6 +19,13 @@ describe('parseLockedDays', () => {
     expect(parseLockedDays(text)).toEqual({ days: ['2026-09-15'], skippedCount: 3 });
   });
 
+  it('rejects invalid dates before replacement but accepts duplicates and empty calendars', () => {
+    const strict = { strict: true };
+    expect(() => parseLockedDays('["2026-01-01","bad"]', strict)).toThrow('Invalid calendar dates');
+    expect(parseLockedDays('["2026-01-01","2026-01-01"]', strict).days).toEqual(['2026-01-01']);
+    expect(parseLockedDays('{"lockedDays":[]}', strict).days).toEqual([]);
+  });
+
   it('throws a friendly error for unusable files', () => {
     expect(() => parseLockedDays('not json')).toThrow('not valid JSON');
     expect(() => parseLockedDays('{"foo": 1}')).toThrow('lockedDays');

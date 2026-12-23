@@ -28,8 +28,8 @@ export function useLockedDays() {
     });
   }, [setLockedDays]);
 
-  const importDays = useCallback((dateKeys, replace = false) => {
-    setLockedDays((previous) => new Set(replace ? dateKeys : [...previous, ...dateKeys]));
+  const importDays = useCallback((dateKeys) => {
+    setLockedDays(new Set(dateKeys));
   }, [setLockedDays]);
 
   return { lockedDays, toggleDay, importDays };
