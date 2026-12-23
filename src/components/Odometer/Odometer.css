@@ -24,3 +24,19 @@
 .odometer__strip > span {
   height: 1.1em;
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  .odometer__digits--visible .odometer__strip {
+    animation: roll-in 850ms ease-out;
+  }
+
+  .cube__face[aria-hidden="true"] .odometer__strip {
+    animation: none;
+  }
+}
+
+@keyframes roll-in {
+  from {
+    transform: translateY(0);
+  }
+}

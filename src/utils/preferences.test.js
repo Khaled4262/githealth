@@ -10,11 +10,17 @@ describe('normalizePreferences', () => {
     ).toEqual(defaultPreferences());
   });
 
+  it('keeps prior acceptance while marking the revised tour unseen', () => {
+    const previous = normalizePreferences({ tutorialDone: true });
+    expect(previous).toMatchObject({ tutorialDone: true, tutorialVersion: 0 });
+  });
+
   it('keeps valid values and drops unknown fields', () => {
     const result = normalizePreferences({
       runnerPosition: 'inside',
       temperatureUnit: 'f',
       tutorialDone: true,
+      tutorialVersion: 2,
       extra: 1,
     });
     expect(result).toEqual({
@@ -23,6 +29,7 @@ describe('normalizePreferences', () => {
       city: null,
       photoAutoplay: true,
       tutorialDone: true,
+      tutorialVersion: 2,
     });
   });
 

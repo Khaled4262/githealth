@@ -43,6 +43,12 @@ describe('backup PRs', () => {
     expect(parseBackupPrs(text)).toEqual(prs);
   });
 
+  it('rejects malformed PRs instead of restoring empty records', () => {
+    for (const prs of [{}, { lifts: { bench: { weightKg: -1 } } }]) {
+      expect(() => parseBackupPrs(JSON.stringify({ prs }))).toThrow('Invalid PR data');
+    }
+  });
+
   it('returns null for older backups without PRs', () => {
     expect(parseBackupPrs(JSON.stringify({ version: 1, lockedDays: [] }))).toBeNull();
   });

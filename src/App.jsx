@@ -30,7 +30,6 @@ import { usePhotos } from './hooks/usePhotos.js';
 import { usePreferences } from './hooks/usePreferences.js';
 import { useTheme } from './hooks/useTheme.js';
 import { useToday } from './hooks/useToday.js';
-import { BOAT_CONSISTENCY_PERCENT } from './constants.js';
 import { buildCalendarWeeks, toDateKey } from './utils/date.js';
 import { isPaletteShortcut } from './utils/keyboard.js';
 import { getLastTwelveMonths } from './utils/range.js';
@@ -46,8 +45,11 @@ export default function App() {
   const photos = usePhotos();
   const { preferences, updatePreferences } = usePreferences();
   const [isPaletteOpen, setIsPaletteOpen] = useState(false);
-  // The walkthrough opens by itself on the first visit only.
-  const [isTutorialOpen, setIsTutorialOpen] = useState(() => !preferences.tutorialDone);
+  // Show the revised tour once, including to returning users.
+  const tutorialVersion = 2;
+  const [isTutorialOpen, setIsTutorialOpen] = useState(() =>
+    !preferences.tutorialDone || preferences.tutorialVersion < tutorialVersion,
+  );
 
   // Ctrl K / ⌘ K toggles the command palette from anywhere.
   useEffect(() => {
@@ -117,10 +119,7 @@ export default function App() {
       <main className="app__main">
         <TodayCard isLocked={isTodayLocked} onToggle={() => toggleDay(todayKey)}>
           <TodayInfo today={today} preferences={preferences} />
-          <Runner
-            position={preferences.runnerPosition}
-            hasBoat={widgetStats.consistency > BOAT_CONSISTENCY_PERCENT}
-          />
+          <Runner position={preferences.runnerPosition} />
         </TodayCard>
 
         <Overview
@@ -143,7 +142,7 @@ export default function App() {
         hasAccepted={preferences.tutorialDone}
         onClose={() => {
           setIsTutorialOpen(false);
-          if (!preferences.tutorialDone) updatePreferences({ tutorialDone: true });
+          updatePreferences({ tutorialDone: true, tutorialVersion });
         }}
       />
     </div>

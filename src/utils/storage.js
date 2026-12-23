@@ -79,7 +79,15 @@ export function buildBackup(lockedDays, liftData) {
  */
 export function parseBackupPrs(text) {
   const data = JSON.parse(text);
-  return data && typeof data === 'object' && data.prs ? normalizeLiftData(data.prs) : null;
+  if (data?.prs == null) return null;
+  const { lifts } = data.prs;
+  const normalized = normalizeLiftData(data.prs);
+  const known = Object.keys(normalized.lifts).filter((id) => Object.hasOwn(lifts ?? {}, id));
+  if (!known.length || known.some((id) => !lifts[id] || typeof lifts[id] !== 'object' ||
+      (lifts[id].weightKg != null && normalized.lifts[id].weightKg == null))) {
+    throw new Error('Invalid PR data. No changes made.');
+  }
+  return normalized;
 }
 
 /**

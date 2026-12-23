@@ -7,16 +7,13 @@
  * Sets are never mutated in place: each update creates a new Set so React
  * notices the change and re-renders.
  */
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback } from 'react';
+import { STORAGE_KEY } from '../constants.js';
+import { useSharedStorage } from './useSharedStorage.js';
 import { loadLockedDays, saveLockedDays } from '../utils/storage.js';
 
 export function useLockedDays() {
-  // Passing the function (not calling it) means localStorage is read only once.
-  const [lockedDays, setLockedDays] = useState(loadLockedDays);
-
-  useEffect(() => {
-    saveLockedDays(lockedDays);
-  }, [lockedDays]);
+  const [lockedDays, setLockedDays] = useSharedStorage(STORAGE_KEY, loadLockedDays, saveLockedDays);
 
   /** Locks in a day, or un-locks it if it was already locked in. */
   const toggleDay = useCallback((dateKey) => {
@@ -29,12 +26,11 @@ export function useLockedDays() {
       }
       return next;
     });
-  }, []);
+  }, [setLockedDays]);
 
-  /** Adds days from an imported backup. Merges: days already locked in stay locked in. */
-  const importDays = useCallback((dateKeys) => {
-    setLockedDays((previous) => new Set([...previous, ...dateKeys]));
-  }, []);
+  const importDays = useCallback((dateKeys, replace = false) => {
+    setLockedDays((previous) => new Set(replace ? dateKeys : [...previous, ...dateKeys]));
+  }, [setLockedDays]);
 
   return { lockedDays, toggleDay, importDays };
 }

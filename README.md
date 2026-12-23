@@ -22,8 +22,7 @@ The only optional network use is the weather, for a city you choose.
   current temperature and conditions (°C or °F).
 - **The Drill Sergeant.** A runner on the bar, running along its top edge or
   inside it (your choice in Settings). Every 90 seconds he says a random line; hover
-  over him (or focus him) to hear one. Get your consistency above 25% and he
-  carries a canoe. His lines live in `src/components/Runner/lines.js`.
+  over him (or focus him) to hear one. His lines live in `src/components/Runner/lines.js`.
 - **Widgets** beside the lion panel:
   - **Streak cube:** your longest streak. Double-click to turn it and see the
     dates it ran, e.g. Nov 12 → Dec 1.
@@ -103,7 +102,7 @@ pulling new fonts or dependency updates).
 
 - **Toolbar popup:** the GitHealth top bar with the theme toggle, the last 13
   weeks, and the hold-to-fill square to lock in today.
-- **Full tracker:** click **Open full tracker** to get the whole app in a tab.
+- **Full tracker:** click **Go to your page** to get the whole app in a tab.
 
 The popup and the full tracker share the same data.
 

@@ -29,6 +29,7 @@ export function defaultPreferences() {
     city: null,
     photoAutoplay: true,
     tutorialDone: false,
+    tutorialVersion: 0,
   };
 }
 
@@ -65,6 +66,7 @@ export function normalizePreferences(value) {
     city: normalizeCity(value.city),
     photoAutoplay: value.photoAutoplay !== false,
     tutorialDone: value.tutorialDone === true,
+    tutorialVersion: Number.isInteger(value.tutorialVersion) ? value.tutorialVersion : 0,
   };
 }
 

@@ -6,7 +6,7 @@
  * @param {'light' | 'dark'} props.theme
  * @param {(theme: 'light' | 'dark') => void} props.onChangeTheme
  * @param {Set<string>} props.lockedDays  Passed through to the settings panel for exporting.
- * @param {(dateKeys: string[]) => void} props.onImportDays  Passed through for importing a backup.
+ * @param {(dateKeys: string[], replace: boolean) => void} props.onImportDays  Passed through for importing a backup.
  * @param {ReturnType<typeof import('../../hooks/useLifts.js').useLifts>} props.lifts  For the PR settings.
  * @param {ReturnType<typeof import('../../hooks/usePhotos.js').usePhotos>} props.photos  For the photos setting.
  * @param {ReturnType<typeof import('../../utils/preferences.js').defaultPreferences>} props.preferences

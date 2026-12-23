@@ -21,7 +21,7 @@
  *
  * @param {Object} props
  * @param {Set<string>} props.lockedDays
- * @param {(dateKeys: string[]) => void} props.onImportDays  Merges days from a backup file.
+ * @param {(dateKeys: string[], replace: boolean) => void} props.onImportDays  Restores days from a backup file.
  * @param {ReturnType<typeof import('../../hooks/useLifts.js').useLifts>} props.lifts
  * @param {ReturnType<typeof import('../../hooks/usePhotos.js').usePhotos>} props.photos
  * @param {ReturnType<typeof import('../../utils/preferences.js').defaultPreferences>} props.preferences
@@ -53,6 +53,8 @@ import {
 import { WEATHER_SETTINGS_HASH } from '../../constants.js';
 import { useMagnet } from '../../hooks/useMagnet.js';
 import { useRubberBand } from '../../hooks/useRubberBand.js';
+import { toDateKey } from '../../utils/date.js';
+import { getLastTwelveMonths } from '../../utils/range.js';
 import { pluralize } from '../../utils/text.js';
 import './SettingsMenu.css';
 
@@ -76,6 +78,8 @@ export default function SettingsMenu({
   const openedForCityRef = useRef(window.location.hash === WEATHER_SETTINGS_HASH);
   const [isOpen, setIsOpen] = useState(openedForCityRef.current);
   const [statusMessage, setStatusMessage] = useState(null);
+  const [prImportVersion, setPrImportVersion] = useState(0);
+  const [replaceDays, setReplaceDays] = useState(false);
   const [importMessage, setImportMessage] = useState(null); // { text, isError } | null
   useMagnet(buttonRef, { disabled: isOpen });
   useRubberBand(panelRef, contentRef, isOpen);
@@ -85,6 +89,7 @@ export default function SettingsMenu({
     openedForCityRef.current = false;
     setStatusMessage(null);
     setImportMessage(null);
+    setReplaceDays(false);
     if (returnFocus) buttonRef.current?.focus();
   }, []);
 
@@ -121,20 +126,39 @@ export default function SettingsMenu({
     event.target.value = ''; // let the same file be picked again later
     if (!file) return;
 
+    setReplaceDays(false);
     try {
       if (file.size > MAX_IMPORT_BYTES)
         throw new Error('The file is larger than 1 MB, so it is not a GitHealth backup.');
       const text = await file.text();
       const { days, skippedCount } = parseLockedDays(text);
       const prs = parseBackupPrs(text);
-      const newCount = days.filter((day) => !lockedDays.has(day)).length;
-      onImportDays(days);
-      if (prs) lifts.replaceLiftData(prs);
-      const skipped =
-        skippedCount > 0 ? ` Skipped ${pluralize(skippedCount, 'invalid entry', 'invalid entries')}.` : '';
-      const prNote = prs ? ' PRs restored.' : '';
+      if (!days.length && !prs) throw new Error('No valid days or PRs found.');
+      if (replaceDays && (!days.length || skippedCount)) {
+        throw new Error('Replacing days requires a nonempty list of valid, unique dates.');
+      }
+      const added = days.filter((day) => !lockedDays.has(day)).length;
+      const removed = replaceDays ? lockedDays.size + added - days.length : 0;
+      const changedPrs = prs && JSON.stringify(prs) !== JSON.stringify(lifts.liftData);
+      if (added || removed) onImportDays(days, replaceDays);
+      if (changedPrs) {
+        lifts.replaceLiftData(prs);
+        setPrImportVersion((version) => version + 1);
+      }
+
+      const range = getLastTwelveMonths(new Date());
+      const start = toDateKey(range.start);
+      const end = toDateKey(range.end);
+      const outside = days.filter((day) => day < start || day > end).length;
+      const summary = [];
+      if (added || removed) summary.push(`Added ${added} days, removed ${removed}.`);
+      else if (days.length) summary.push(`All ${days.length} dates already saved.`);
+      if (outside) summary.push(`Outside the current calendar: ${outside}.`);
+      if (changedPrs) summary.push('PRs restored.');
+      if (!added && !removed && !changedPrs) summary.unshift('No changes.');
+      if (skippedCount) summary.push(`Skipped ${skippedCount} invalid or duplicate entries.`);
       setImportMessage({
-        text: `Imported ${pluralize(newCount, 'new day')}.${prNote}${skipped}`,
+        text: summary.join(' '),
         isError: false,
       });
     } catch (error) {
@@ -179,7 +203,7 @@ export default function SettingsMenu({
           <div ref={contentRef} className="settings-menu__content">
             <h2 className="settings-menu__title">Settings</h2>
 
-            <AddPrSection lifts={lifts} />
+            <AddPrSection key={prImportVersion} lifts={lifts} />
             <RunnerSection
               position={preferences.runnerPosition}
               onChange={(runnerPosition) => onChangePreferences({ runnerPosition })}
@@ -210,9 +234,17 @@ export default function SettingsMenu({
 
                 <h3 className="settings-menu__label settings-menu__label--spaced">Backup</h3>
                 <p className="settings-menu__description">
-                  Import or download your locked-in days and PRs as a JSON file. Your data stays in this
-                  browser.
+                  Import adds missing dates and restores PRs if included.
                 </p>
+                <input
+                  type="checkbox"
+                  id={panelId + '-replace'}
+                  checked={replaceDays}
+                  onChange={(event) => setReplaceDays(event.target.checked)}
+                />
+                <label className="settings-menu__description" htmlFor={panelId + '-replace'}>
+                  Replace days on next import (removes dates missing from the file)
+                </label>
                 <input
                   ref={fileInputRef}
                   type="file"

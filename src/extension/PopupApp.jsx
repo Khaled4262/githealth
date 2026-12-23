@@ -23,9 +23,8 @@ import { useLockedDays } from '../hooks/useLockedDays.js';
 import { usePreferences } from '../hooks/usePreferences.js';
 import { useTheme } from '../hooks/useTheme.js';
 import { useToday } from '../hooks/useToday.js';
-import { BOAT_CONSISTENCY_PERCENT, WEATHER_SETTINGS_HASH } from '../constants.js';
+import { WEATHER_SETTINGS_HASH } from '../constants.js';
 import { addDays, buildCalendarWeeks, startOfWeek, toDateKey } from '../utils/date.js';
-import { computeWidgetStats } from '../utils/stats.js';
 
 /** How many weeks of history fit comfortably in the popup's width. */
 const POPUP_WEEK_COUNT = 13;
@@ -60,7 +59,6 @@ export default function PopupApp() {
   );
   const weeks = useMemo(() => buildCalendarWeeks(range, today), [range, today]);
   const todayKey = toDateKey(today);
-  const { consistency } = useMemo(() => computeWidgetStats(lockedDays, today), [lockedDays, today]);
 
   return (
     <main className="popup">
@@ -81,7 +79,7 @@ export default function PopupApp() {
             onSetCity={() => openFullTracker(WEATHER_SETTINGS_HASH)}
           />
           <LockSquare isLocked={lockedDays.has(todayKey)} onToggle={() => toggleDay(todayKey)} />
-          <Runner position={preferences.runnerPosition} hasBoat={consistency > BOAT_CONSISTENCY_PERCENT} />
+          <Runner position={preferences.runnerPosition} />
         </div>
         <ContributionGraph weeks={weeks} lockedDays={lockedDays} onToggleDay={toggleDay} showWeekdays />
       </section>
@@ -90,7 +88,7 @@ export default function PopupApp() {
       <button type="button" className="tracker-button" onClick={() => openFullTracker()}>
         {preferences.tutorialDone ? (
           <>
-            <span className="tracker-button__title">Open full tracker</span>
+            <span className="tracker-button__title">Go to your page</span>
             <span className="tracker-button__detail">Streaks · PRs · 12-month calendar</span>
           </>
         ) : (

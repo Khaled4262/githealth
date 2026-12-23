@@ -7,7 +7,6 @@
  */
 export const RUNNER_LINES = [
   'Stay hard!',
-  "Who's gonna carry the boats?",
   "Excuses don't burn calories.",
   'Be the hardest worker in the room, even when the room is full.',
 ];

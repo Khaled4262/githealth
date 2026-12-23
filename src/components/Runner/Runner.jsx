@@ -11,10 +11,7 @@
  *
  * With reduced motion turned on he stands still at the left end.
  *
- * Earned look: once you've been locked in on more than 25% of the last year,
- * he carries a canoe over his head.
- *
- * @param {{ position?: 'top' | 'inside', hasBoat?: boolean }} props
+ * @param {{ position?: 'top' | 'inside' }} props
  */
 import { useEffect, useRef, useState } from 'react';
 import { pickDifferent } from '../../utils/random.js';
@@ -25,7 +22,7 @@ import './Runner.css';
 const SPEAK_EVERY_MS = 90_000;
 const SPEECH_MS = 6_000;
 
-export default function Runner({ position = 'top', hasBoat = false }) {
+export default function Runner({ position = 'top' }) {
   const trackRef = useRef(null);
   const runnerRef = useRef(null);
   const [speech, setSpeech] = useState(null); // { text, align: 'left' | 'right' } | null
@@ -80,7 +77,7 @@ export default function Runner({ position = 'top', hasBoat = false }) {
           onBlur={quiet}
         >
           <span className="runner__facing">
-            <RunnerFigure hasBoat={hasBoat} />
+            <RunnerFigure />
           </span>
         </button>
         {speech && (
@@ -95,9 +92,8 @@ export default function Runner({ position = 'top', hasBoat = false }) {
 
 /**
  * The figure, facing right. Limbs swing from the shoulder and hip (see Runner.css).
- * With `hasBoat`, both arms go up to hold a canoe above his head.
  */
-export function RunnerFigure({ hasBoat = false }) {
+export function RunnerFigure() {
   return (
     <svg
       className="runner__figure"
@@ -108,13 +104,9 @@ export function RunnerFigure({ hasBoat = false }) {
       focusable="false"
     >
       {/* Back arm and leg, a shade darker for depth */}
-      {hasBoat ? (
-        <path d="M20.5 17 L16 9 L13 2" className="runner__skin-dark" />
-      ) : (
-        <g className="runner__limb runner__arm runner__arm--back">
-          <path d="M21 17 L18 25 L23 29" className="runner__skin-dark" />
-        </g>
-      )}
+      <g className="runner__limb runner__arm runner__arm--back">
+        <path d="M21 17 L18 25 L23 29" className="runner__skin-dark" />
+      </g>
       <g className="runner__limb runner__leg runner__leg--back">
         <path d="M21 34 L19 45 L21 53" className="runner__skin-dark" />
         <rect x="18.5" y="52" width="8" height="3.6" rx="1.6" className="runner__black" />
@@ -139,24 +131,9 @@ export function RunnerFigure({ hasBoat = false }) {
         <path d="M21 34 L23 45 L21 53" className="runner__skin" />
         <rect x="18.5" y="52" width="8" height="3.6" rx="1.6" className="runner__black" />
       </g>
-      {hasBoat ? (
-        <>
-          <path d="M23 17 L28 9 L31 2" className="runner__skin" />
-          {/* Canoe held overhead: long and slim, both ends sweeping up, the bow tipped up a little. */}
-          <g className="runner__boat" transform="translate(22 -7) rotate(-10)">
-            <path
-              d="M-32 -6 Q-22 2 0 2 Q22 2 32 -6 Q24 9 0 9 Q-24 9 -32 -6 Z"
-              className="runner__boat-hull"
-            />
-            <path d="M-29 -4 Q-20 4 0 4 Q20 4 29 -4" className="runner__boat-plank" />
-            <path d="M-32 -6 Q-22 2 0 2 Q22 2 32 -6" className="runner__boat-rim" />
-          </g>
-        </>
-      ) : (
-        <g className="runner__limb runner__arm runner__arm--front">
-          <path d="M22 17 L25 25 L30 22" className="runner__skin" />
-        </g>
-      )}
+      <g className="runner__limb runner__arm runner__arm--front">
+        <path d="M22 17 L25 25 L30 22" className="runner__skin" />
+      </g>
     </svg>
   );
 }

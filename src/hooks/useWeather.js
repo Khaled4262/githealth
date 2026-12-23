@@ -5,6 +5,7 @@
  * cache across reloads and between the popup and the tracker. No timers run
  * while the tab is hidden; it catches up when the tab is shown again.
  */
+import { WEATHER_STORAGE_KEY } from '../constants.js';
 import { useEffect, useState } from 'react';
 import {
   WEATHER_REFRESH_MS,
@@ -28,6 +29,7 @@ export function useWeather(city) {
       return undefined;
     }
 
+    setReading(loadCachedWeather(city));
     let controller = null;
     let timer = null;
 
@@ -57,9 +59,14 @@ export function useWeather(city) {
       timer = setTimeout(refresh, wait);
     }
 
+    function onStorage(event) {
+      if (event.key === WEATHER_STORAGE_KEY) setReading(loadCachedWeather(city));
+    }
+    window.addEventListener('storage', onStorage);
     refresh();
     document.addEventListener('visibilitychange', refresh);
     return () => {
+      window.removeEventListener('storage', onStorage);
       controller?.abort();
       clearTimeout(timer);
       document.removeEventListener('visibilitychange', refresh);

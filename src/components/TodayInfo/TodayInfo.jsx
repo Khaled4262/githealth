@@ -76,8 +76,8 @@ export default function TodayInfo({ today, preferences, compact = false, onSetCi
           {!city
             ? 'Set your city in Settings for the weather'
             : failed
-              ? 'Weather unavailable right now'
-              : 'Getting the weather…'}
+              ? city.name + ' · Weather unavailable'
+              : city.name + ' · Loading…'}
         </p>
       )}
     </div>

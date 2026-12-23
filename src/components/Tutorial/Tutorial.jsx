@@ -45,11 +45,11 @@ const HEADER_PREVIEW = [
 const STEPS = [
   {
     title: 'Drill Sergeant, reporting',
-    text: "Listen up, recruit! I'm your Drill Sergeant. I run laps on your screen all year round, to show you how it's done!",
+    text: "Listen up recruit! I'm not here to cheer you on. I'm running laps on this screen all year long, just to prove it can be done. Pick your standard and try to keep up.",
   },
   {
     title: 'This is GitHealth',
-    text: "Every day you're locked in on a habit of your choice, you mark it. Stack enough of them and you get a visual of how your year has been.",
+    text: "Everybody wants to talk about who they're gonna be this year. Stop talking. Pick one standard. Show up every single day.",
   },
   {
     title: 'Hold to lock in today',

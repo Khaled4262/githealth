@@ -6,6 +6,7 @@
  *
  * @param {{ value: number, className?: string }} props
  */
+import { useEffect, useRef } from 'react';
 import './Odometer.css';
 
 const DIGITS = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
@@ -13,10 +14,25 @@ const DIGITS = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
 export default function Odometer({ value, className = '' }) {
   const text = String(value);
 
+  const digits = useRef(null);
+  useEffect(() => {
+    const element = digits.current;
+    const observer = new IntersectionObserver(([entry]) => {
+      element.classList.toggle('odometer__digits--visible', entry.isIntersecting);
+    });
+    const onVisibility = () => element.classList.toggle('odometer__digits--visible', !document.hidden);
+    observer.observe(element);
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      observer.disconnect();
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
+  }, []);
+
   return (
     <span className={`odometer ${className}`.trim()}>
       <span className="visually-hidden">{text}</span>
-      <span className="odometer__digits" aria-hidden="true">
+      <span ref={digits} className="odometer__digits" aria-hidden="true">
         {[...text].map((char, index) =>
           /\d/.test(char) ? (
             // Keyed from the right so the ones digit keeps its strip when the number grows.

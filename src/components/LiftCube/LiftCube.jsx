@@ -7,6 +7,7 @@
  * @param {Object} props
  * @param {ReturnType<typeof import('../../utils/lifts.js').defaultLiftData>} props.liftData
  */
+import Odometer from '../Odometer/Odometer.jsx';
 import Cube from '../Cube/Cube.jsx';
 import StatTile from '../StatTile/StatTile.jsx';
 import { formatShortDate } from '../../utils/date.js';
@@ -33,7 +34,7 @@ function LiftFace({ label, lift, unit, className, ...rest }) {
       ) : (
         <>
           <p className="stat-tile__value">
-            {weight}
+            <Odometer value={weight} />
             <span className="stat-tile__unit">{unit}</span>
           </p>
           <p className="lift-cube__volume">
