@@ -54,3 +54,9 @@ export const WEATHER_STORAGE_KEY = 'githealth:weather';
  * Settings with the city box focused.
  */
 export const WEATHER_SETTINGS_HASH = '#weather';
+
+/** The app reloads at this hash right after "Hold to delete", to confirm the wipe. */
+export const DELETED_HASH = '#deleted';
+
+/** Bump to show a revised Getting started tour once to people who saw an older one. */
+export const TUTORIAL_VERSION = 2;

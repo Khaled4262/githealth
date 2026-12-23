@@ -35,13 +35,7 @@ import PhotosSection from './PhotosSection.jsx';
 import PrivacyDialog from './PrivacyDialog.jsx';
 import RunnerSection from './RunnerSection.jsx';
 import WeatherSection from './WeatherSection.jsx';
-import {
-  ChevronDownIcon,
-  DownloadIcon,
-  SettingsIcon,
-  TrashIcon,
-  UploadIcon,
-} from '../Icons/Icons.jsx';
+import { ChevronDownIcon, DownloadIcon, SettingsIcon, TrashIcon, UploadIcon } from '../Icons/Icons.jsx';
 import {
   MAX_IMPORT_BYTES,
   clearAllData,
@@ -49,7 +43,7 @@ import {
   parseBackupPrs,
   parseLockedDays,
 } from '../../utils/storage.js';
-import { WEATHER_SETTINGS_HASH } from '../../constants.js';
+import { DELETED_HASH, WEATHER_SETTINGS_HASH } from '../../constants.js';
 import { useMagnet } from '../../hooks/useMagnet.js';
 import { useRubberBand } from '../../hooks/useRubberBand.js';
 import { toDateKey } from '../../utils/date.js';
@@ -171,7 +165,9 @@ export default function SettingsMenu({
 
   function handleDeleteAll() {
     clearAllData();
-    window.location.reload(); // start fresh, with every hook reading empty storage
+    // Start fresh (every hook reads empty storage) and confirm the wipe on arrival.
+    window.history.replaceState(null, '', window.location.pathname + window.location.search + DELETED_HASH);
+    window.location.reload();
   }
 
   function handleExport() {
@@ -237,8 +233,8 @@ export default function SettingsMenu({
 
                 <h3 className="settings-menu__label settings-menu__label--spaced">Backup</h3>
                 <p className="settings-menu__description">
-                  Import replaces all calendar days, including removing dates missing from the file.
-                  PRs are restored only if included.
+                  Import replaces all calendar days, including removing dates missing from the file. PRs are
+                  restored only if included.
                 </p>
                 <input
                   ref={fileInputRef}
@@ -249,14 +245,11 @@ export default function SettingsMenu({
                   aria-hidden="true"
                   onChange={handleImportFile}
                 />
-                <button
-                  type="button"
-                  className="button settings-menu__action"
-                  onClick={() => fileInputRef.current?.click()}
-                >
+                {/* Importing replaces the whole calendar, so it takes a hold like other destructive actions. */}
+                <HoldButton className="settings-menu__action" onConfirm={() => fileInputRef.current?.click()}>
                   <UploadIcon />
-                  Import JSON file
-                </button>
+                  Hold to import JSON file
+                </HoldButton>
                 {importMessage && (
                   <p
                     className={`settings-menu__status${importMessage.isError ? ' settings-menu__status--error' : ''}`}

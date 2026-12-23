@@ -30,6 +30,11 @@ export function PrivacyTerms() {
           Your data is deleted permanently if you clear this browser&apos;s stored data. It cannot be
           recovered without a manual backup. Your data is your responsibility.
         </li>
+        <li>
+          Hold to delete removes everything GitHealth saved in this browser. The browser extension and the web
+          version keep separate data, so delete in each one you use. Backup files you downloaded stay where
+          you saved them.
+        </li>
       </ul>
       <h4 className="privacy-notice__heading">Terms</h4>
       <ul>

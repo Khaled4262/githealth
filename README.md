@@ -53,9 +53,10 @@ The only optional network use is the weather, for a city you choose.
   - **Drill Sergeant:** on top of the bar or inside it.
   - **Photos:** **Add photos** (up to 3), and automatic photo changes on/off.
   - **Weather:** find your city, pick °C or °F.
-  - **More:** Getting started, import a backup, hold to export one,
+  - **More:** Getting started, hold to import a backup (it replaces your
+    calendar, and a bad file changes nothing), hold to export one,
     **Privacy & terms** (opens in a box that grows out of the button), and
-    **Hold to delete from this device**.
+    **Hold to delete from this device** (wipes everything, then confirms it).
 - **Browser extension:** a toolbar popup with the date, weather, the Drill
   Sergeant, the last 13 weeks and the lock-in square, plus the full tracker in
   a tab. The extension keeps its own data, separate from the web version
@@ -161,8 +162,9 @@ checked dependencies, untrusted input and page lockdown. What's in place:
   `eval`.
 - **Dependencies:** `npm audit` reports 0 vulnerabilities.
 - **Limits:** `localStorage` isn't encrypted and backups are plain JSON, so
-  keep them private. **Hold to delete from this device** removes all
-  GitHealth data.
+  keep them private. **Hold to delete from this device** removes every
+  `githealth:` key from this browser and confirms it. The extension and the
+  web version keep separate data, so delete in each.
 
 Please report security issues privately to the repository owner.
 

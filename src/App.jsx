@@ -22,6 +22,7 @@ import TodayCard from './components/TodayCard/TodayCard.jsx';
 import TodayInfo from './components/TodayInfo/TodayInfo.jsx';
 import Runner from './components/Runner/Runner.jsx';
 import Tutorial from './components/Tutorial/Tutorial.jsx';
+import DeletedNotice from './components/DeletedNotice/DeletedNotice.jsx';
 import Overview from './components/Overview/Overview.jsx';
 import ContributionGraph from './components/ContributionGraph/ContributionGraph.jsx';
 import { useLifts } from './hooks/useLifts.js';
@@ -30,6 +31,7 @@ import { usePhotos } from './hooks/usePhotos.js';
 import { usePreferences } from './hooks/usePreferences.js';
 import { useTheme } from './hooks/useTheme.js';
 import { useToday } from './hooks/useToday.js';
+import { DELETED_HASH, TUTORIAL_VERSION } from './constants.js';
 import { buildCalendarWeeks, toDateKey } from './utils/date.js';
 import { isPaletteShortcut } from './utils/keyboard.js';
 import { getLastTwelveMonths } from './utils/range.js';
@@ -45,11 +47,18 @@ export default function App() {
   const photos = usePhotos();
   const { preferences, updatePreferences } = usePreferences();
   const [isPaletteOpen, setIsPaletteOpen] = useState(false);
-  // Show the revised tour once, including to returning users.
-  const tutorialVersion = 2;
-  const [isTutorialOpen, setIsTutorialOpen] = useState(() =>
-    !preferences.tutorialDone || preferences.tutorialVersion < tutorialVersion,
+  // Just wiped by "Hold to delete": confirm it first; the tour waits for the next visit.
+  const [isDeletedNoticeOpen, setIsDeletedNoticeOpen] = useState(() => window.location.hash === DELETED_HASH);
+  // The tour opens by itself on a first visit, and once more when it has been revised.
+  const [isTutorialOpen, setIsTutorialOpen] = useState(
+    () =>
+      !isDeletedNoticeOpen && (!preferences.tutorialDone || preferences.tutorialVersion < TUTORIAL_VERSION),
   );
+
+  useEffect(() => {
+    if (window.location.hash === DELETED_HASH)
+      window.history.replaceState(null, '', window.location.pathname + window.location.search);
+  }, []);
 
   // Ctrl K / ⌘ K toggles the command palette from anywhere.
   useEffect(() => {
@@ -136,13 +145,14 @@ export default function App() {
       </main>
 
       <CommandPalette isOpen={isPaletteOpen} onClose={() => setIsPaletteOpen(false)} commands={commands} />
+      <DeletedNotice isOpen={isDeletedNoticeOpen} onClose={() => setIsDeletedNoticeOpen(false)} />
       <Tutorial
         setPreviewTheme={setPreviewTheme}
         isOpen={isTutorialOpen}
         hasAccepted={preferences.tutorialDone}
         onClose={() => {
           setIsTutorialOpen(false);
-          updatePreferences({ tutorialDone: true, tutorialVersion });
+          updatePreferences({ tutorialDone: true, tutorialVersion: TUTORIAL_VERSION });
         }}
       />
     </div>

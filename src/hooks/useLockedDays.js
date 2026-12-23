@@ -16,21 +16,28 @@ export function useLockedDays() {
   const [lockedDays, setLockedDays] = useSharedStorage(STORAGE_KEY, loadLockedDays, saveLockedDays);
 
   /** Locks in a day, or un-locks it if it was already locked in. */
-  const toggleDay = useCallback((dateKey) => {
-    setLockedDays((previous) => {
-      const next = new Set(previous);
-      if (next.has(dateKey)) {
-        next.delete(dateKey);
-      } else {
-        next.add(dateKey);
-      }
-      return next;
-    });
-  }, [setLockedDays]);
+  const toggleDay = useCallback(
+    (dateKey) => {
+      setLockedDays((previous) => {
+        const next = new Set(previous);
+        if (next.has(dateKey)) {
+          next.delete(dateKey);
+        } else {
+          next.add(dateKey);
+        }
+        return next;
+      });
+    },
+    [setLockedDays],
+  );
 
-  const importDays = useCallback((dateKeys) => {
-    setLockedDays(new Set(dateKeys));
-  }, [setLockedDays]);
+  /** Replaces every day with the days from an imported backup (days missing from it are removed). */
+  const importDays = useCallback(
+    (dateKeys) => {
+      setLockedDays(new Set(dateKeys));
+    },
+    [setLockedDays],
+  );
 
   return { lockedDays, toggleDay, importDays };
 }
