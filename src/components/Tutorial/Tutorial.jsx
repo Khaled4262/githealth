@@ -28,6 +28,16 @@ import { PrivacyTerms } from '../SettingsMenu/PrivacyNotice.jsx';
 import { PALETTE_SHORTCUT } from '../../utils/keyboard.js';
 import './Tutorial.css';
 
+const SETTINGS_BUTTON = '.settings-menu > .icon-button';
+const HEADER_PREVIEW = [
+  { target: '.theme-toggle', theme: 'dark' },
+  { target: '.theme-toggle', theme: 'light' },
+  { target: '.theme-toggle', theme: 'dark' },
+  { target: SETTINGS_BUTTON, theme: 'dark' },
+  { target: '.header__palette', theme: 'dark' },
+  { target: '.theme-toggle', theme: 'dark' },
+];
+
 /**
  * The tour, in the Drill Sergeant's words. `target` is a CSS selector for the
  * part of the page a step lights up (none = the card sits in the middle).
@@ -35,36 +45,36 @@ import './Tutorial.css';
 const STEPS = [
   {
     title: 'Drill Sergeant, reporting',
-    text: "Listen up, recruit! I'm your Drill Sergeant. I run laps on your today bar and I'll keep you honest. Let me show you around.",
+    text: "Listen up, recruit! I'm your Drill Sergeant. I run laps on your screen all year round, to show you how it's done!",
   },
   {
     title: 'This is GitHealth',
-    text: "Every day you're locked in (you trained, ate well, slept well), you mark it. Stack enough of them and you get a year of green. It all stays in this browser.",
+    text: "Every day you're locked in on a habit of your choice, you mark it. Stack enough of them and you get a visual of how your year has been.",
   },
   {
     title: 'Hold to lock in today',
     target: '.today-card .lock-square',
-    text: "See that square? Press and hold it until it fills. That's today, locked in. Click it again to undo. Enter or Space works too.",
+    text: "See that square? Fill it up to count your day. Click it to undo.",
   },
   {
     title: 'Turn the cubes',
     target: '.overview',
-    text: 'Double-click the streak to see when your best run happened, the PR cube to switch bench press and deadlift, and the photo for the next one.',
+    text: 'Double-click the streak widget to see when your best run happened, the PR widget to switch between PRs, and the photo widget for the next one.',
   },
   {
     title: 'Fix any day',
     target: '.graph',
-    text: 'Forgot to log a day? Click its square in the calendar. Honest days only.',
+    text: 'Forgot to log a day? Click its square in the calendar. I might not know if you are being honest, but you will.',
   },
   {
     title: 'Make it yours',
-    target: '.header__actions',
-    text: `Settings holds your PRs, photos, the weather city, my spot on the bar, and backups. ${PALETTE_SHORTCUT} gets you quick actions.`,
+    preview: HEADER_PREVIEW,
+    text: `Day or night, I'm always running. Settings hold your PRs, photos, the weather city, my spot on the bar, and backups. ${PALETTE_SHORTCUT} gets you quick actions.`,
   },
   {
     title: 'Start over any time',
-    target: '.settings-menu > .icon-button',
-    text: 'Want a clean slate? Settings → More → Hold to delete from this device wipes everything here. Export a backup first.',
+    target: SETTINGS_BUTTON,
+    text: 'Want to quit, like the ***** you are? Settings → More → Hold to delete from this device wipes everything here. Export a backup first.',
   },
 ];
 
@@ -92,7 +102,7 @@ function placeAround(rect, cardWidth, cardHeight) {
   if (!rect) {
     return {
       spot: null,
-      card: { left: (vw - cardWidth) / 2, top: Math.max(EDGE_PX, vh * 0.14) },
+      card: { left: (vw - cardWidth) / 2, top: Math.max(EDGE_PX, Math.min(vh * 0.14, vh - cardHeight - EDGE_PX)) },
     };
   }
   const spot = {
@@ -151,7 +161,7 @@ function Narration({ text }) {
   );
 }
 
-export default function Tutorial({ isOpen, hasAccepted, onClose }) {
+export default function Tutorial({ isOpen, hasAccepted, setPreviewTheme, onClose }) {
   const dialogRef = useRef(null);
   const termsRef = useRef(null);
   const cardRef = useRef(null);
@@ -185,7 +195,25 @@ export default function Tutorial({ isOpen, hasAccepted, onClose }) {
   }
 
   const isTerms = step === TERMS_STEP;
-  const target = isTerms ? null : STEPS[step].target;
+  const preview = isOpen && STEPS[step]?.preview;
+  const [phase, setPhase] = useState(0);
+  const frame = preview?.[phase];
+  const target = frame?.target ?? STEPS[step]?.target;
+
+  useLayoutEffect(() => {
+    if (!preview) {
+      setPhase(0);
+      return;
+    }
+    setPreviewTheme(frame.theme);
+    return () => setPreviewTheme(null);
+  }, [preview, frame, setPreviewTheme]);
+
+  useEffect(() => {
+    if (!preview || phase === preview.length - 1) return;
+    const timer = setTimeout(() => setPhase(phase + 1), 1100);
+    return () => clearTimeout(timer);
+  }, [preview, phase]);
 
   const measure = useCallback(() => {
     const card = cardRef.current;
@@ -193,6 +221,12 @@ export default function Tutorial({ isOpen, hasAccepted, onClose }) {
     const element = target ? document.querySelector(target) : null;
     setLayout(placeAround(element?.getBoundingClientRect() ?? null, card.offsetWidth, card.offsetHeight));
   }, [target]);
+
+  useLayoutEffect(() => {
+    if (!isOpen) return;
+    cardRef.current.scrollTop = 0;
+    measure();
+  }, [step, isOpen, measure]);
 
   // On each step: bring the target into view, then keep the spotlight on it
   // while the page scrolls (including that smooth scroll) or resizes.
@@ -311,7 +345,7 @@ export default function Tutorial({ isOpen, hasAccepted, onClose }) {
                 autoFocus
                 onClick={() => setStep(step + 1)}
               >
-                Next
+                Continue
               </button>
             )}
           </div>

@@ -8,7 +8,7 @@
  * styles/tokens.css switch colors based on that attribute. An inline script in
  * index.html applies the same logic before React loads to avoid a color flash.
  */
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useLayoutEffect, useState } from 'react';
 import { THEME_STORAGE_KEY } from '../constants.js';
 
 /** The saved theme, or the operating system's preference if none is saved. */
@@ -23,9 +23,11 @@ export function getInitialTheme() {
 }
 
 export function useTheme() {
-  const [theme, setTheme] = useState(getInitialTheme);
+  const [chosenTheme, setTheme] = useState(getInitialTheme);
+  const [previewTheme, setPreviewTheme] = useState(null);
+  const theme = previewTheme ?? chosenTheme;
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     document.documentElement.dataset.theme = theme;
   }, [theme]);
 
@@ -44,5 +46,5 @@ export function useTheme() {
     [theme, chooseTheme],
   );
 
-  return { theme, setTheme: chooseTheme, toggleTheme };
+  return { theme, setTheme: chooseTheme, toggleTheme, setPreviewTheme };
 }

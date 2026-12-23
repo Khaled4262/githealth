@@ -40,7 +40,7 @@ import './App.css';
 
 export default function App() {
   const today = useToday();
-  const { theme, setTheme, toggleTheme } = useTheme();
+  const { theme, setTheme, toggleTheme, setPreviewTheme } = useTheme();
   const { lockedDays, toggleDay, importDays } = useLockedDays();
   const lifts = useLifts();
   const photos = usePhotos();
@@ -138,6 +138,7 @@ export default function App() {
 
       <CommandPalette isOpen={isPaletteOpen} onClose={() => setIsPaletteOpen(false)} commands={commands} />
       <Tutorial
+        setPreviewTheme={setPreviewTheme}
         isOpen={isTutorialOpen}
         hasAccepted={preferences.tutorialDone}
         onClose={() => {
