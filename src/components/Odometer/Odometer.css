@@ -30,7 +30,7 @@
     animation: roll-in 850ms ease-out;
   }
 
-  .cube__face[aria-hidden="true"] .odometer__strip {
+  .cube__face[aria-hidden='true'] .odometer__strip {
     animation: none;
   }
 }

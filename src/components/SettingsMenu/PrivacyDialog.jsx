@@ -12,11 +12,10 @@
 import { useRef, useState } from 'react';
 import { PrivacyTerms } from './PrivacyNotice.jsx';
 import { ShieldIcon } from '../Icons/Icons.jsx';
+import { prefersReducedMotion } from '../../utils/motion.js';
 
 const MORPH_MS = 280;
 const EASING = 'cubic-bezier(0.2, 0.8, 0.2, 1)';
-
-const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /** The transform that makes the dialog (at its final place) sit exactly over the button. */
 function transformFromButton(button, dialog) {

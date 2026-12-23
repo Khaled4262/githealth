@@ -22,13 +22,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { MoonIcon, SunIcon } from '../Icons/Icons.jsx';
 import './ThemeToggle.css';
+import { prefersReducedMotion } from '../../utils/motion.js';
 
 /** Safety net per phase, in case a transitionend never arrives (e.g. tab hidden). */
 const PHASE_TIMEOUT_MS = 450;
 
 const otherTheme = (theme) => (theme === 'dark' ? 'light' : 'dark');
-
-const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 export default function ThemeToggle({ theme, onChange }) {
   const [phase, setPhase] = useState('idle'); // 'idle' | 'expanding' | 'sliding' | 'collapsing'

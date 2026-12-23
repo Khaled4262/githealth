@@ -14,6 +14,7 @@
  * @param {boolean} active  Attach only while true (e.g. while a panel is open).
  */
 import { useEffect } from 'react';
+import { prefersReducedMotion } from '../utils/motion.js';
 
 /** The furthest the content can be pulled, in pixels. */
 const MAX_PULL_PX = 56;
@@ -28,7 +29,7 @@ export function useRubberBand(scrollRef, contentRef, active) {
     const box = scrollRef.current;
     const content = contentRef.current;
     if (!active || !box || !content) return undefined;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+    if (prefersReducedMotion()) return undefined;
 
     let pull = 0; // + pulls the content down (past the top), - pulls it up (past the bottom)
     let frame = 0;

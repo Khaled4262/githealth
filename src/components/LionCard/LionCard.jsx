@@ -19,13 +19,12 @@
 import { useEffect, useRef, useState } from 'react';
 import lionUrl from '../../assets/lion.jpg';
 import './LionCard.css';
+import { prefersReducedMotion } from '../../utils/motion.js';
 
 const SLIDE_MS = 7500;
 const SWIPE_PX = 40;
 
 const LION = { id: 'lion', src: lionUrl, alt: 'A lion staring straight ahead, mane lit by warm light' };
-
-const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 function Face({ slide, face }) {
   return (

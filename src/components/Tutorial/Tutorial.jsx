@@ -27,15 +27,20 @@ import { RunnerFigure } from '../Runner/Runner.jsx';
 import { PrivacyTerms } from '../SettingsMenu/PrivacyNotice.jsx';
 import { PALETTE_SHORTCUT } from '../../utils/keyboard.js';
 import './Tutorial.css';
+import { prefersReducedMotion } from '../../utils/motion.js';
 
 const SETTINGS_BUTTON = '.settings-menu > .icon-button';
+/**
+ * "Make it yours" walks the header: the theme flips dark → light → dark, then
+ * the spotlight visits Settings and Ctrl K in the user's own theme (null).
+ */
 const HEADER_PREVIEW = [
   { target: '.theme-toggle', theme: 'dark' },
   { target: '.theme-toggle', theme: 'light' },
   { target: '.theme-toggle', theme: 'dark' },
-  { target: SETTINGS_BUTTON, theme: 'dark' },
-  { target: '.header__palette', theme: 'dark' },
-  { target: '.theme-toggle', theme: 'dark' },
+  { target: SETTINGS_BUTTON, theme: null },
+  { target: '.header__palette', theme: null },
+  { target: '.theme-toggle', theme: null },
 ];
 
 /**
@@ -54,7 +59,7 @@ const STEPS = [
   {
     title: 'Hold to lock in today',
     target: '.today-card .lock-square',
-    text: "See that square? Fill it up to count your day. Click it to undo.",
+    text: 'See that square? Fill it up to count your day. Click it to undo.',
   },
   {
     title: 'Turn the cubes',
@@ -90,8 +95,6 @@ const SPOT_PADDING_PX = 8;
 const CARD_GAP_PX = 14;
 const EDGE_PX = 16;
 
-const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
 /**
  * Where the spotlight and the card go for a target's box: the card below the
  * target if it fits, else above, else over the bottom of the window.
@@ -102,7 +105,10 @@ function placeAround(rect, cardWidth, cardHeight) {
   if (!rect) {
     return {
       spot: null,
-      card: { left: (vw - cardWidth) / 2, top: Math.max(EDGE_PX, Math.min(vh * 0.14, vh - cardHeight - EDGE_PX)) },
+      card: {
+        left: (vw - cardWidth) / 2,
+        top: Math.max(EDGE_PX, Math.min(vh * 0.14, vh - cardHeight - EDGE_PX)),
+      },
     };
   }
   const spot = {
@@ -222,6 +228,8 @@ export default function Tutorial({ isOpen, hasAccepted, setPreviewTheme, onClose
     setLayout(placeAround(element?.getBoundingClientRect() ?? null, card.offsetWidth, card.offsetHeight));
   }, [target]);
 
+  // Each step: start the card at its top and re-place it (its height may change
+  // even when the target doesn't).
   useLayoutEffect(() => {
     if (!isOpen) return;
     cardRef.current.scrollTop = 0;

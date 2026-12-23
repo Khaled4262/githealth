@@ -79,7 +79,9 @@
   border: 1.5px solid var(--color-accent);
   background: var(--color-surface);
   border-radius: var(--radius-md);
-  transition: inset 160ms ease, border-radius 160ms ease;
+  transition:
+    inset 160ms ease,
+    border-radius 160ms ease;
 }
 
 .hold-button--export .hold-button__content {

@@ -11,11 +11,12 @@
  * @param {{ radius?: number, pull?: number, disabled?: boolean }} [options]
  */
 import { useEffect } from 'react';
+import { prefersReducedMotion } from '../utils/motion.js';
 
 export function useMagnet(ref, { radius = 36, pull = 3, disabled = false } = {}) {
   useEffect(() => {
     const element = ref.current;
-    const motionOk = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const motionOk = !prefersReducedMotion();
     const hasMouse = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
     if (!element || disabled || !motionOk || !hasMouse) return undefined;
 
